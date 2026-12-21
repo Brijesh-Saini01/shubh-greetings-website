@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Milad-un-Nabi emerald dome and lanterns">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#064e3b"/><stop offset="52%" stop-color="#059669"/><stop offset="100%" stop-color="#0f766e"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="rgba(253,230,138,0)"/></radialGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="220" r="170" fill="url(#glow)" opacity="0.32"/>
+    <path d="M295,380 L295,280 Q400,135 505,280 L505,380 Z" fill="#10b981" stroke="#fde68a" stroke-width="5"/>
+    <line x1="400" y1="135" x2="400" y2="92" stroke="#fde68a" stroke-width="5"/>
+    <rect x="240" y="365" width="320" height="35" rx="6" fill="#022c22"/>
+    <g transform="translate(160,120) scale(1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g><g transform="translate(640,120) scale(1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g><g transform="translate(400,82) scale(1.2)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

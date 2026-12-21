@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Canada Day red and white maple leaf celebration">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#991b1b"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="210" y="0" width="380" height="500" fill="#ffffff" opacity="0.96"/>
+  <g transform="translate(400,255)">
+    <path d="M0,-125 L24,-62 L70,-78 L58,-25 L118,-10 L75,28 L92,66 L32,56 L18,98 L6,98 L6,145 L-6,145 L-6,98 L-18,98 L-32,56 L-92,66 L-75,28 L-118,-10 L-58,-25 L-70,-78 L-24,-62 Z" fill="#dc2626"/>
+  </g>
+  <circle cx="105" cy="120" r="5" fill="#fde68a"/><circle cx="695" cy="120" r="5" fill="#fde68a"/>
+  <circle cx="105" cy="380" r="4" fill="#fff" opacity="0.8"/><circle cx="695" cy="380" r="4" fill="#fff" opacity="0.8"/>
+</svg>

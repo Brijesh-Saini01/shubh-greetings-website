@@ -1,0 +1,501 @@
+/* =========================================================
+   Fixed Left Navigation Sidebar + Independently Scrollable Right Panel
+   - Left sidebar: position: fixed, height: 100dvh, completely stationary
+   - Right panel: height: 100dvh, overflow-y: auto, sole vertical scroller
+   - Resizable divider dynamically updates --sidebar-width for both panels
+   ========================================================= */
+
+.dash-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  box-sizing: border-box;
+  transition: var(--theme-transition);
+}
+
+/* ---------- LEFT PANEL: Fixed Stationary Sidebar ---------- */
+.dash-sidebar {
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width, 248px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  z-index: 40;
+  overflow: hidden;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    var(--theme-transition);
+}
+
+.dash-sidebar.is-dragging {
+  transition: none;
+}
+
+@media (min-width: 768px) {
+  .dash-sidebar {
+    display: flex;
+  }
+}
+
+.dash-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: var(--navbar-height);
+  padding: 0 0.85rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.dash-sidebar.is-collapsed .dash-sidebar-header {
+  justify-content: center;
+  padding: 0 0.5rem;
+}
+
+.dash-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.dash-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.dash-brand-title {
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  line-height: 1.28;
+  padding: 0.08em 0.14em 0.14em 0;
+  color: var(--brand-title-color);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dash-sidebar.is-collapsed .dash-brand-title {
+  display: none;
+}
+
+.dash-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  box-sizing: border-box;
+}
+
+.dash-sidebar.is-collapsed .dash-nav {
+  padding: 1rem 0.5rem;
+  align-items: center;
+}
+
+.dash-nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem 0.25rem;
+  white-space: nowrap;
+}
+
+.dash-sidebar.is-collapsed .dash-nav-section-label {
+  display: none;
+}
+
+.dash-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.dash-nav-link:hover {
+  background: var(--primary-soft);
+  color: var(--heading-accent);
+}
+
+.dash-nav-link.active {
+  background: var(--btn-primary-bg);
+  color: var(--text-on-primary);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+.dash-nav-icon {
+  font-size: 1.08rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+}
+
+.dash-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-sidebar.is-collapsed .dash-nav-link {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+}
+
+.dash-sidebar.is-collapsed .dash-nav-label {
+  display: none;
+}
+
+.dash-sidebar-footer {
+  padding: 0.75rem;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.dash-collapse-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dash-collapse-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--heading-accent);
+}
+
+/* ---------- FIXED DRAGGABLE VERTICAL DIVIDER ---------- */
+.dash-resizer {
+  display: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-width, 248px) - 3px);
+  width: 6px;
+  height: 100vh;
+  height: 100dvh;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 45;
+  touch-action: none;
+  transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.dash-resizer.is-dragging {
+  transition: none;
+}
+
+@media (min-width: 768px) {
+  .dash-resizer {
+    display: block;
+  }
+}
+
+.dash-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: opacity 0.18s ease, background-color 0.18s ease, height 0.18s ease;
+}
+
+.dash-resizer:hover,
+.dash-resizer:focus-visible,
+.dash-resizer.is-dragging {
+  background: var(--primary-soft);
+}
+
+.dash-resizer:hover::after,
+.dash-resizer:focus-visible::after,
+.dash-resizer.is-dragging::after {
+  opacity: 1;
+  background: var(--primary);
+  height: 64px;
+}
+
+body.is-resizing-sidebar {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* ---------- RIGHT PANEL: Independently Scrollable Main Panel ---------- */
+.dash-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-left: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  background-color: var(--bg);
+  background-image: var(--bg-pattern);
+  transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-main.is-dragging {
+  transition: none;
+}
+
+@media (min-width: 768px) {
+  .dash-main {
+    margin-left: var(--sidebar-width, 248px);
+    width: calc(100% - var(--sidebar-width, 248px));
+  }
+}
+
+.dash-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  height: var(--navbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.7rem;
+  background-color: var(--navbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
+  transition: var(--theme-transition);
+}
+
+@media (min-width: 768px) {
+  .dash-topbar {
+    gap: 0.75rem;
+    padding: 0 1.5rem;
+  }
+}
+
+.dash-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dash-topbar .theme-switcher {
+  flex-shrink: 0;
+}
+
+.dash-mobile-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.02rem;
+  flex-shrink: 0;
+}
+
+.dash-mobile-trigger:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--heading-accent);
+}
+
+@media (min-width: 768px) {
+  .dash-mobile-trigger {
+    display: none;
+  }
+}
+
+.dash-mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .dash-mobile-brand {
+    display: none;
+  }
+}
+
+.dash-mobile-brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dash-mobile-brand .dash-brand-title {
+  font-size: 1.32rem;
+  line-height: 1.28;
+  padding: 0.08em 0.14em 0.14em 0;
+}
+
+@media (max-width: 359px) {
+  .dash-topbar {
+    padding: 0 0.55rem;
+    gap: 0.4rem;
+  }
+  .dash-topbar-left {
+    gap: 0.42rem;
+  }
+  .dash-mobile-trigger {
+    width: 36px;
+    height: 36px;
+  }
+  .dash-mobile-brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .dash-mobile-brand .dash-brand-title {
+    font-size: 1.18rem;
+  }
+}
+
+.dash-page-title {
+  display: none;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .dash-page-title {
+    display: block;
+  }
+}
+
+.dash-content {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ---------- Mobile Slide-Out Navigation Drawer ---------- */
+.dash-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 12, 24, 0.52);
+  backdrop-filter: blur(2px);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.dash-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dash-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(296px, 88vw);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.dash-drawer .dash-brand-title {
+  font-size: 1.28rem;
+}
+
+.dash-drawer.open {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (min-width: 768px) {
+  .dash-drawer,
+  .dash-drawer-backdrop {
+    display: none;
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Memorial Day stars and stripes tribute">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="0" y="370" width="800" height="26" fill="#dc2626" opacity="0.55"/>
+  <rect x="0" y="422" width="800" height="26" fill="#ffffff" opacity="0.22"/>
+  <g fill="#fef08a" opacity="0.9">
+    <path d="M400 105l14 42h44l-36 26 14 42-36-26-36 26 14-42-36-26h44z"/>
+    <path d="M230 165l8 24h26l-21 15 8 24-21-15-21 15 8-24-21-15h26z" fill="#fff"/>
+    <path d="M570 165l8 24h26l-21 15 8 24-21-15-21 15 8-24-21-15h26z" fill="#fff"/>
+  </g>
+  <circle cx="400" cy="278" r="34" fill="#dc2626" opacity="0.92"/>
+  <circle cx="400" cy="278" r="12" fill="#111827"/>
+</svg>

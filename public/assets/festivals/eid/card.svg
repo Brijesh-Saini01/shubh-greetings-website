@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Eid crescent moon lanterns and emerald pattern">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#022c22"/>
+    <stop offset="52%" stop-color="#065f46"/>
+    <stop offset="100%" stop-color="#0f766e"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="100%" stop-color="rgba(253,230,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="220" r="175" fill="url(#glow)" opacity="0.25"/>
+    <circle cx="400" cy="220" r="155" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.35"/>
+    <!-- Hanging Lanterns -->
+    <g transform="translate(185,0)"><line x1="0" y1="0" x2="0" y2="120" stroke="#fde68a" stroke-width="2.5"/><path d="M-24,140 L0,115 L24,140 L20,195 L-20,195 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="0" cy="166" r="10" fill="#fff"/></g>
+    <g transform="translate(615,0)"><line x1="0" y1="0" x2="0" y2="145" stroke="#fde68a" stroke-width="2.5"/><path d="M-28,168 L0,140 L28,168 L22,225 L-22,225 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="0" cy="196" r="11" fill="#fff"/></g>
+    <!-- Crescent Moon -->
+    <g transform="translate(390,235)">
+      <circle cx="0" cy="0" r="88" fill="#fde047"/>
+      <circle cx="32" cy="-22" r="78" fill="#06533e"/>
+    </g>
+    <g transform="translate(468,190) scale(1.8)" opacity="0.98"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fde047"/></g>
+  <g transform="translate(290,120) scale(0.85)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(535,115) scale(0.9)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(140,340) scale(0.75)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(665,345) scale(0.85)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(385,395) scale(0.7)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

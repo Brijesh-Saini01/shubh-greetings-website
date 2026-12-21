@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Hornbill Festival Nagaland hills and colors">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="52%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="rgba(253,230,138,0)"/></radialGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <path d="M0,360 Q180,220 390,320 Q600,190 800,340 L800,500 L0,500 Z" fill="#1e293b"/>
+    <path d="M0,415 Q240,325 480,395 Q660,335 800,410 L800,500 L0,500 Z" fill="#0f172a"/>
+    <polygon points="340,260 400,105 460,260" fill="#f8fafc"/><polygon points="365,195 400,105 435,195" fill="#111827"/>
+    <g transform="translate(150,110) scale(1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g><g transform="translate(650,115) scale(1.1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

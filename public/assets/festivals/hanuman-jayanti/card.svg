@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Hanuman Jayanti radiant saffron sun">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#9a3412"/>
+    <stop offset="52%" stop-color="#ea580c"/>
+    <stop offset="100%" stop-color="#f59e0b"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fef08a"/>
+    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="230" r="200" fill="url(#glow)" opacity="0.58"/>
+    <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(0 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(22.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(45 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(67.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(90 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(112.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(135 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(157.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(180 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(202.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(225 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(247.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(270 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(292.5 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(315 400 230)"/>
+  <ellipse cx="400" cy="80" rx="14" ry="46" fill="#fde047" opacity="0.45" transform="rotate(337.5 400 230)"/>
+    <circle cx="400" cy="230" r="88" fill="#fde047" opacity="0.92"/>
+    <path d="M362,212 Q400,265 438,212 Q400,295 362,212 Z" fill="#9a3412" opacity="0.28"/>
+    <g transform="translate(400,320)">
+      <path d="M-95,38 Q0,-30 95,38" stroke="#fef08a" stroke-width="5" fill="none" opacity="0.7"/>
+    </g>
+    <g transform="translate(135,120) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(665,115) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(185,345) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(615,345) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

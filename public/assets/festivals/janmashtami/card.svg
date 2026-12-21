@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Janmashtami peacock feather and flute">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#0f172a"/>
+    <stop offset="52%" stop-color="#1e3a8a"/>
+    <stop offset="100%" stop-color="#0f766e"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#38bdf8"/>
+    <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="220" r="190" fill="url(#glow)" opacity="0.35"/>
+    <!-- Peacock Feather -->
+    <g transform="translate(420,210) rotate(-18)">
+      <path d="M0,150 Q-5,40 0,-125" stroke="#fde047" stroke-width="5" fill="none"/>
+      <ellipse cx="0" cy="-75" rx="76" ry="102" fill="#0d9488" opacity="0.88"/>
+      <ellipse cx="0" cy="-82" rx="56" ry="76" fill="#0284c7" opacity="0.92"/>
+      <ellipse cx="0" cy="-88" rx="34" ry="48" fill="#1e3a8a"/>
+      <ellipse cx="0" cy="-94" rx="18" ry="26" fill="#0f172a"/>
+      <circle cx="-5" cy="-98" r="6" fill="#fde047"/>
+    </g>
+    <!-- Golden Flute -->
+    <g transform="translate(390,340) rotate(-10)">
+      <rect x="-210" y="-12" width="420" height="24" rx="12" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+      <circle cx="-110" cy="0" r="4.5" fill="#78350f"/>
+      <circle cx="-60" cy="0" r="4.5" fill="#78350f"/>
+      <circle cx="-10" cy="0" r="4.5" fill="#78350f"/>
+      <circle cx="40" cy="0" r="4.5" fill="#78350f"/>
+      <circle cx="90" cy="0" r="4.5" fill="#78350f"/>
+      <circle cx="140" cy="0" r="4.5" fill="#78350f"/>
+    </g>
+    <g transform="translate(140,110) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(660,100) scale(1.1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(210,270) scale(0.75)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(610,260) scale(0.85)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(300,75) scale(0.65)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

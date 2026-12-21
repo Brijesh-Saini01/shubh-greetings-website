@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Labor Day late summer sunset celebration">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="52%" stop-color="#0284c7"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="275" r="95" fill="#fde047" opacity="0.9"/>
+  <rect x="0" y="315" width="800" height="185" fill="#0f172a" opacity="0.32"/>
+  <rect x="260" y="340" width="280" height="8" rx="4" fill="#fef08a" opacity="0.65"/>
+  <rect x="310" y="366" width="180" height="6" rx="3" fill="#fde68a" opacity="0.5"/>
+  <g fill="#fff" opacity="0.75">
+    <path d="M180 120l5 12h13l-10 8 4 12-12-8-12 8 4-12-10-8h13z"/>
+    <path d="M620 130l5 12h13l-10 8 4 12-12-8-12 8 4-12-10-8h13z"/>
+  </g>
+</svg>

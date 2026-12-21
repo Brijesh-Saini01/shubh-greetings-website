@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="St. Patrick's Day emerald green shamrock">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#022c22"/><stop offset="55%" stop-color="#047857"/><stop offset="100%" stop-color="#16a34a"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="245" r="150" fill="#fde047" opacity="0.14"/>
+  <g transform="translate(400,235)" fill="#86efac">
+    <circle cx="0" cy="-62" r="56"/>
+    <circle cx="-58" cy="20" r="56"/>
+    <circle cx="58" cy="20" r="56"/>
+    <path d="M-12 20 Q-10 110 -50 155 L-28 165 Q10 118 14 20 Z" fill="#4ade80"/>
+  </g>
+  <circle cx="170" cy="130" r="6" fill="#fde047"/><circle cx="630" cy="150" r="5" fill="#fde047"/>
+  <circle cx="200" cy="360" r="5" fill="#fef08a"/><circle cx="600" cy="340" r="6" fill="#fef08a"/>
+</svg>

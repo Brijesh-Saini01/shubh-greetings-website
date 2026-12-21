@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/logo192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a524c" />
+    <meta
+      name="description"
+      content="Shubh Greetings – Create and share personalized festive greeting cards and wishes in English and Hindi for Diwali, Holi, Raksha Bandhan, Eid, Christmas, and more."
+    />
+    <meta property="og:title" content="Shubh Greetings – Personalized Festive Wishes" />
+    <meta
+      property="og:description"
+      content="Create animated bilingual festival greetings and share warm wishes effortlessly with loved ones."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%PUBLIC_URL%/logo.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+    <!-- Prevent flash of incorrect theme before React hydrates -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("sg-theme");
+          if (saved === "light") saved = "pure-light";
+          if (saved === "dark") saved = "midnight-dark";
+          var valid = [
+            "pure-light",
+            "midnight-dark",
+            "ocean-blue",
+            "royal-purple",
+            "sunset-orange",
+            "rose-pink",
+            "nature-green",
+            "golden-luxury",
+          ];
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var resolved =
+            valid.indexOf(saved) !== -1
+              ? saved
+              : prefersDark
+              ? "midnight-dark"
+              : "pure-light";
+          var isDark = resolved === "midnight-dark";
+          document.documentElement.setAttribute("data-theme", resolved);
+          document.documentElement.setAttribute(
+            "data-theme-mode",
+            isDark ? "dark" : "light"
+          );
+          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "pure-light");
+        }
+      })();
+    </script>
+
+    <!-- Optimized Google Fonts loading (loaded once with display=swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>Shubh Greetings – Personalized Festive Wishes &amp; Greeting Cards</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run Shubh Greetings.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

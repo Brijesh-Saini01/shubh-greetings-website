@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Family Day warm glowing hearts and winter sky">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0369a1"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="150" fill="#fff" opacity="0.1"/>
+  <path d="M400 355 C270 270 250 170 330 145 C370 132 395 165 400 185 C405 165 430 132 470 145 C550 170 530 270 400 355 Z" fill="#fda4af"/>
+  <path d="M400 315 C320 260 310 200 358 184 C382 176 396 196 400 208 C404 196 418 176 442 184 C490 200 480 260 400 315 Z" fill="#fff1f2" opacity="0.85"/>
+  <circle cx="170" cy="120" r="5" fill="#fff" opacity="0.8"/><circle cx="630" cy="140" r="6" fill="#fff" opacity="0.75"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Pongal harvest pot and sun">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#14532d"/>
+    <stop offset="52%" stop-color="#ca8a04"/>
+    <stop offset="100%" stop-color="#ea580c"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fef08a"/>
+    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="145" r="110" fill="url(#glow)" opacity="0.65"/>
+    <circle cx="400" cy="145" r="56" fill="#fef08a"/>
+    <g transform="translate(400,320)">
+      <ellipse cx="0" cy="70" rx="120" ry="20" fill="#451a03" opacity="0.45"/>
+      <path d="M-85,20 Q-105,-55 -58,-85 L58,-85 Q105,-55 85,20 Q0,75 -85,20 Z" fill="#b45309"/>
+      <ellipse cx="0" cy="-85" rx="60" ry="16" fill="#f59e0b"/>
+      <path d="M-40,-85 Q0,-125 40,-85" fill="#ffffff" opacity="0.95"/>
+      <circle cx="-18" cy="-102" r="14" fill="#fff"/>
+      <circle cx="16" cy="-105" r="16" fill="#fff"/>
+    </g>
+</svg>

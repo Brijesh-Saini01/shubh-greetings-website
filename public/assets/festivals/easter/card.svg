@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Easter pastel decorated eggs and spring">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#e0f2fe"/>
+    <stop offset="52%" stop-color="#fce7f3"/>
+    <stop offset="100%" stop-color="#dcfce7"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fef08a"/>
+    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <path d="M0,360 Q220,280 420,350 Q620,290 800,340 L800,500 L0,500 Z" fill="#86efac"/>
+    <g transform="translate(270,290) rotate(-14)">
+      <ellipse cx="0" cy="0" rx="56" ry="74" fill="#f472b6"/>
+      <path d="M-52,0 Q0,-22 52,0" stroke="#fef08a" stroke-width="10" fill="none"/>
+      <path d="M-46,28 Q0,8 46,28" stroke="#fff" stroke-width="7" fill="none"/>
+    </g>
+    <g transform="translate(530,295) rotate(14)">
+      <ellipse cx="0" cy="0" rx="56" ry="74" fill="#38bdf8"/>
+      <circle cx="-18" cy="-18" r="10" fill="#fef08a"/><circle cx="18" cy="-10" r="10" fill="#f472b6"/>
+      <circle cx="0" cy="24" r="12" fill="#fff"/>
+    </g>
+    <g transform="translate(400,275)">
+      <ellipse cx="0" cy="0" rx="64" ry="86" fill="#a855f7"/>
+      <path d="M-60,-10 L-30,-30 L0,-10 L30,-30 L60,-10" stroke="#fde047" stroke-width="8" fill="none"/>
+      <path d="M-58,28 L-28,8 L0,28 L28,8 L58,28" stroke="#fff" stroke-width="7" fill="none"/>
+    </g>
+    <g transform="translate(150,120) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#f59e0b"/></g>
+  <g transform="translate(650,110) scale(1.1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#ec4899"/></g>
+</svg>

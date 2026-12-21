@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Rajasthan Foundation Day royal desert palace">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9a3412"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#facc15"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="rgba(254,240,138,0)"/></radialGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="185" r="145" fill="url(#glow)" opacity="0.65"/>
+    <circle cx="400" cy="190" r="78" fill="#fef08a"/>
+    <path d="M0,360 Q220,305 420,350 Q620,300 800,355 L800,500 L0,500 Z" fill="#b45309"/>
+    <rect x="280" y="295" width="240" height="80" fill="#7c2d12"/>
+    <path d="M350,295 Q400,235 450,295 Z" fill="#9a3412"/><circle cx="400" cy="232" r="8" fill="#fde047"/>
+</svg>

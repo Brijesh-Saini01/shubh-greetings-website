@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="UAE National Day festive colours and golden glow">
+  <rect x="0" y="0" width="210" height="500" fill="#dc2626"/>
+  <rect x="210" y="0" width="590" height="167" fill="#15803d"/>
+  <rect x="210" y="167" width="590" height="166" fill="#ffffff"/>
+  <rect x="210" y="333" width="590" height="167" fill="#111827"/>
+  <g transform="translate(505,250)" fill="#f59e0b">
+    <path d="M0,-62 L14,-18 L60,-18 L22,9 L36,54 L0,26 L-36,54 L-22,9 L-60,-18 L-14,-18 Z"/>
+  </g>
+</svg>

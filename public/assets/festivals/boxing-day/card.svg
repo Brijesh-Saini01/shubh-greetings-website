@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Boxing Day festive wrapped gift boxes">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="55%" stop-color="#7f1d1d"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="165" fill="#fde68a" opacity="0.14"/>
+  <rect x="290" y="210" width="220" height="175" rx="18" fill="#dc2626"/>
+  <rect x="275" y="175" width="250" height="52" rx="12" fill="#b91c1c"/>
+  <rect x="380" y="175" width="40" height="210" fill="#fde047"/>
+  <rect x="290" y="280" width="220" height="32" fill="#fde047"/>
+  <path d="M400 175 C355 120 315 135 330 165 C340 182 380 175 400 175 Z" fill="#facc15"/>
+  <path d="M400 175 C445 120 485 135 470 165 C460 182 420 175 400 175 Z" fill="#facc15"/>
+  <circle cx="170" cy="130" r="6" fill="#fff" opacity="0.8"/><circle cx="620" cy="145" r="5" fill="#fff" opacity="0.75"/>
+  <circle cx="200" cy="360" r="4" fill="#fde68a" opacity="0.75"/><circle cx="640" cy="340" r="6" fill="#fff" opacity="0.7"/>
+</svg>

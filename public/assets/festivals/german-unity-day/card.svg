@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="German Unity Day black red gold celebration">
+  <rect x="0" y="0" width="800" height="167" fill="#111827"/>
+  <rect x="0" y="167" width="800" height="166" fill="#dc2626"/>
+  <rect x="0" y="333" width="800" height="167" fill="#facc15"/>
+  <circle cx="400" cy="250" r="102" fill="#ffffff" opacity="0.16"/>
+  <path d="M400 170l18 54h56l-45 32 17 54-46-33-46 33 17-54-45-32h56z" fill="#ffffff" opacity="0.92"/>
+</svg>

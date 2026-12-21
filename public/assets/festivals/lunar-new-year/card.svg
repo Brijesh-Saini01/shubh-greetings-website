@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Lunar New Year red and gold glowing lanterns">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#450a0a"/><stop offset="55%" stop-color="#991b1b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g transform="translate(275,245)">
+    <line x1="0" y1="-245" x2="0" y2="-95" stroke="#fde047" stroke-width="4"/>
+    <ellipse cx="0" cy="0" rx="80" ry="96" fill="#dc2626" stroke="#fde047" stroke-width="5"/>
+    <rect x="-34" y="-105" width="68" height="22" rx="6" fill="#f59e0b"/>
+    <rect x="-34" y="83" width="68" height="22" rx="6" fill="#f59e0b"/>
+    <line x1="0" y1="105" x2="0" y2="165" stroke="#fde047" stroke-width="5"/>
+  </g>
+  <g transform="translate(525,215)">
+    <line x1="0" y1="-215" x2="0" y2="-75" stroke="#fde047" stroke-width="4"/>
+    <ellipse cx="0" cy="0" rx="68" ry="82" fill="#ef4444" stroke="#fde047" stroke-width="5"/>
+    <rect x="-28" y="-92" width="56" height="20" rx="6" fill="#f59e0b"/>
+    <rect x="-28" y="72" width="56" height="20" rx="6" fill="#f59e0b"/>
+    <line x1="0" y1="92" x2="0" y2="145" stroke="#fde047" stroke-width="5"/>
+  </g>
+  <circle cx="400" cy="110" r="8" fill="#fef08a"/><circle cx="145" cy="150" r="6" fill="#fde047"/>
+  <circle cx="655" cy="340" r="7" fill="#fef08a"/>
+</svg>

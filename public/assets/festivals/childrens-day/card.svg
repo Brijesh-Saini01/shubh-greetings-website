@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Children's Day joyful balloons and stars">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="52%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="210" cy="210" rx="58" ry="74" fill="#fde047"/><path d="M210,284 Q195,350 225,405" stroke="#fff" stroke-width="3" fill="none"/>
+    <ellipse cx="400" cy="175" rx="64" ry="82" fill="#f472b6"/><path d="M400,257 Q415,330 390,400" stroke="#fff" stroke-width="3" fill="none"/>
+    <ellipse cx="590" cy="220" rx="56" ry="72" fill="#4ade80"/><path d="M590,292 Q575,355 600,410" stroke="#fff" stroke-width="3" fill="none"/>
+    <g transform="translate(120,110) scale(1.1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g><g transform="translate(680,105) scale(1.2)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fde047"/></g><g transform="translate(300,95) scale(0.9)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g><g transform="translate(510,100) scale(0.9)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+</svg>

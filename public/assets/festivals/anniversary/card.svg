@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Anniversary intertwined golden rings">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#3b0764"/>
+    <stop offset="52%" stop-color="#9d174d"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="100%" stop-color="rgba(253,230,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="245" r="190" fill="url(#glow)" opacity="0.28"/>
+    <circle cx="345" cy="250" r="92" fill="none" stroke="#fde047" stroke-width="14"/>
+    <circle cx="455" cy="250" r="92" fill="none" stroke="#fbbf24" stroke-width="14"/>
+    <path d="M400,145 L414,162 L400,179 L386,162 Z" fill="#fff"/>
+    <g transform="translate(160,120) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(640,120) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(185,385) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(615,380) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(400,95) scale(1.1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

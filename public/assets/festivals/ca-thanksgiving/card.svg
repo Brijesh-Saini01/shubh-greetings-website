@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Canadian Thanksgiving autumn harvest celebration">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="145" fill="#fef3c7" opacity="0.16"/>
+  <g transform="translate(310,255) rotate(-14)">
+    <path d="M0,-95 L18,-48 L56,-58 L44,-18 L88,0 L48,30 L60,72 L14,48 L0,90 L-14,48 L-60,72 L-48,30 L-88,0 L-44,-18 L-56,-58 L-18,-48 Z" fill="#f59e0b"/>
+  </g>
+  <g transform="translate(485,255) rotate(14)">
+    <path d="M0,-95 L18,-48 L56,-58 L44,-18 L88,0 L48,30 L60,72 L14,48 L0,90 L-14,48 L-60,72 L-48,30 L-88,0 L-44,-18 L-56,-58 L-18,-48 Z" fill="#ef4444"/>
+  </g>
+  <circle cx="400" cy="175" r="9" fill="#fef08a"/>
+  <circle cx="400" cy="340" r="11" fill="#fde68a"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Father's Day navy and gold emblem">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#0f172a"/>
+    <stop offset="52%" stop-color="#1e3a8a"/>
+    <stop offset="100%" stop-color="#0284c7"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="100%" stop-color="rgba(253,224,71,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="155" fill="none" stroke="#fbbf24" stroke-width="5" opacity="0.75"/>
+    <circle cx="400" cy="250" r="128" fill="#1e293b" stroke="#fde68a" stroke-width="2" opacity="0.9"/>
+    <path d="M400,152 L428,218 L498,224 L444,270 L460,338 L400,300 L340,338 L356,270 L302,224 L372,218 Z" fill="#f59e0b"/>
+    <g transform="translate(150,130) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(650,130) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(160,380) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(640,380) scale(0.8)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

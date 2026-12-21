@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Waitangi Day ocean waves and southern stars">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="52%" stop-color="#0369a1"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <path d="M0 320 Q200 250 400 320 T800 320 L800 500 L0 500 Z" fill="#0c4a6e" opacity="0.68"/>
+  <path d="M0 370 Q200 315 400 370 T800 370 L800 500 L0 500 Z" fill="#14b8a6" opacity="0.45"/>
+  <g fill="#f87171" stroke="#fff" stroke-width="2">
+    <path d="M260 120l8 24h26l-21 15 8 24-21-15-21 15 8-24-21-15h26z"/>
+    <path d="M540 135l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22z"/>
+    <path d="M400 185l10 30h32l-26 18 10 30-26-18-26 18 10-30-26-18h32z"/>
+  </g>
+</svg>

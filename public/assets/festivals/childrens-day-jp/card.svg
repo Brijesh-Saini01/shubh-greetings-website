@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Japan Children's Day festive koinobori sky">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="58%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="640" cy="110" r="58" fill="#ef4444" opacity="0.9"/>
+  <g transform="translate(260,210)">
+    <rect x="0" y="0" width="220" height="62" rx="31" fill="#1d4ed8"/>
+    <polygon points="220,10 278,0 255,31 278,62 220,52" fill="#1d4ed8"/>
+    <circle cx="38" cy="28" r="12" fill="#fff"/><circle cx="38" cy="28" r="6" fill="#0f172a"/>
+  </g>
+  <g transform="translate(310,305)">
+    <rect x="0" y="0" width="190" height="52" rx="26" fill="#dc2626"/>
+    <polygon points="190,8 242,0 222,26 242,52 190,44" fill="#dc2626"/>
+    <circle cx="32" cy="23" r="10" fill="#fff"/><circle cx="32" cy="23" r="5" fill="#0f172a"/>
+  </g>
+</svg>

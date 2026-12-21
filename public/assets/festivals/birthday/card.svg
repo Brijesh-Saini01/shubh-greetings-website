@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Birthday celebration cake and balloons">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#4c1d95"/>
+    <stop offset="52%" stop-color="#db2777"/>
+    <stop offset="100%" stop-color="#f59e0b"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fef08a"/>
+    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <!-- Balloons -->
+    <g><ellipse cx="165" cy="175" rx="48" ry="62" fill="#38bdf8"/><path d="M165,237 Q155,305 178,365" stroke="#fff" stroke-width="2.5" fill="none"/></g>
+    <g><ellipse cx="635" cy="170" rx="50" ry="64" fill="#facc15"/><path d="M635,234 Q648,305 620,365" stroke="#fff" stroke-width="2.5" fill="none"/></g>
+    <!-- Cake -->
+    <g transform="translate(400,320)">
+      <rect x="-110" y="0" width="220" height="82" rx="14" fill="#fef3c7"/>
+      <rect x="-110" y="0" width="220" height="24" rx="12" fill="#f472b6"/>
+      <rect x="-78" y="-58" width="156" height="58" rx="12" fill="#fbcfe8"/>
+      <rect x="-78" y="-58" width="156" height="18" rx="9" fill="#38bdf8"/>
+      <rect x="-38" y="-102" width="12" height="44" rx="4" fill="#fbbf24"/>
+      <rect x="-6" y="-108" width="12" height="50" rx="4" fill="#38bdf8"/>
+      <rect x="26" y="-102" width="12" height="44" rx="4" fill="#a78bfa"/>
+      <ellipse cx="-32" cy="-114" rx="7" ry="12" fill="#fde047"/>
+      <ellipse cx="0" cy="-120" rx="7" ry="12" fill="#fde047"/>
+      <ellipse cx="32" cy="-114" rx="7" ry="12" fill="#fde047"/>
+    </g>
+    <g transform="translate(290,105) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(510,105) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+  <g transform="translate(400,72) scale(1.15)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fef08a"/></g>
+</svg>

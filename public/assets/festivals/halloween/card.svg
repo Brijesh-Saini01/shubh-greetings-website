@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Halloween glowing pumpkin and moon night">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#3b0764"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="590" cy="120" r="58" fill="url(#moon)" opacity="0.92"/>
+  <ellipse cx="400" cy="300" rx="110" ry="88" fill="#ea580c"/>
+  <ellipse cx="345" cy="302" rx="68" ry="82" fill="#f97316"/>
+  <ellipse cx="455" cy="302" rx="68" ry="82" fill="#f97316"/>
+  <ellipse cx="400" cy="304" rx="54" ry="84" fill="#fb923c"/>
+  <rect x="386" y="188" width="28" height="42" rx="8" fill="#14532d"/>
+  <polygon points="355,275 378,245 390,275" fill="#fef08a"/>
+  <polygon points="410,275 422,245 445,275" fill="#fef08a"/>
+  <polygon points="392,295 408,295 400,280" fill="#fef08a"/>
+  <path d="M342 325 Q400 370 458 325 L446 340 L432 328 L416 344 L400 330 L384 344 L368 328 L354 340 Z" fill="#fef08a"/>
+  <circle cx="150" cy="110" r="4" fill="#fde68a"/><circle cx="230" cy="190" r="3" fill="#fff"/>
+  <circle cx="670" cy="240" r="4" fill="#fde68a"/><circle cx="190" cy="350" r="3" fill="#fff"/>
+</svg>

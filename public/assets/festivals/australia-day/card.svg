@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Australia Day starry southern sky and golden glow">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="150" fill="#38bdf8" opacity="0.16"/>
+  <g fill="#ffffff">
+    <path d="M400 95l12 36h38l-30 22 11 36-31-22-31 22 11-36-30-22h38z"/>
+    <path d="M235 215l8 24h26l-20 15 7 24-21-15-21 15 7-24-20-15h26z"/>
+    <path d="M565 200l8 24h26l-20 15 7 24-21-15-21 15 7-24-20-15h26z"/>
+    <path d="M485 335l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22z"/>
+    <path d="M325 320l9 26h28l-22 16 8 26-23-16-23 16 8-26-22-16h28z"/>
+  </g>
+  <circle cx="400" cy="250" r="6" fill="#fde047"/>
+</svg>

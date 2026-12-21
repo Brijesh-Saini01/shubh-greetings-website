@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Gudi Padwa spring golden banner">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#15803d"/><stop offset="52%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#ea580c"/></linearGradient><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="rgba(254,240,138,0)"/></radialGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="180" r="150" fill="url(#glow)" opacity="0.45"/>
+    <rect x="392" y="135" width="16" height="295" rx="6" fill="#78350f"/>
+    <path d="M400,145 Q470,130 515,245 Q440,220 400,260 Z" fill="#f97316" stroke="#fde047" stroke-width="4"/>
+    <path d="M368,145 Q368,100 400,98 Q432,100 432,145 Q400,162 368,145 Z" fill="#facc15"/>
+    <ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(0 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(45 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(90 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(135 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(180 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(225 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(270 400 145)"/><ellipse cx="400" cy="93" rx="8" ry="16" fill="#4ade80" opacity="0.8" transform="rotate(315 400 145)"/>
+</svg>

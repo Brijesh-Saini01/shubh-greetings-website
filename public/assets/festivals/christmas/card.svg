@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Christmas tree lights and snowflakes">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#7f1d1d"/>
+    <stop offset="52%" stop-color="#14532d"/>
+    <stop offset="100%" stop-color="#0f3d2e"/>
+  </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fef08a"/>
+    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+  </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g transform="translate(400,260)">
+      <rect x="-24" y="105" width="48" height="48" rx="4" fill="#78350f"/>
+      <polygon points="0,-165 -72,-62 72,-62" fill="#16a34a"/>
+      <polygon points="0,-105 -102,12 102,12" fill="#15803d"/>
+      <polygon points="0,-42 -134,110 134,110" fill="#166534"/>
+      <circle cx="0" cy="-170" r="32" fill="url(#glow)" opacity="0.7"/>
+      <path d="M0,-195 L7,-175 L28,-175 L11,-162 L18,-142 L0,-154 L-18,-142 L-11,-162 L-28,-175 L-7,-175 Z" fill="#fde047"/>
+      <circle cx="-26" cy="-78" r="9" fill="#ef4444"/><circle cx="30" cy="-70" r="8" fill="#fde047"/>
+      <circle cx="-48" cy="-10" r="10" fill="#38bdf8"/><circle cx="42" cy="-12" r="10" fill="#ef4444"/>
+      <circle cx="-70" cy="68" r="11" fill="#fde047"/><circle cx="0" cy="52" r="11" fill="#ef4444"/><circle cx="72" cy="70" r="10" fill="#f472b6"/>
+    </g>
+    <g transform="translate(110,95) scale(1)" opacity="0.85"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(690,90) scale(1.1)" opacity="0.9"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(165,250) scale(0.85)" opacity="0.8"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(645,235) scale(0.85)" opacity="0.8"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(215,390) scale(0.7)" opacity="0.7"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(600,385) scale(0.75)" opacity="0.75"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(135,175) scale(0.55)" opacity="0.7"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+  <g transform="translate(675,320) scale(0.6)" opacity="0.7"><path d="M0,-12 L3,-3 L12,0 L3,3 L0,12 L-3,3 L-12,0 L-3,-3 Z" fill="#fff"/></g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Thanksgiving warm autumn harvest leaves">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="52%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="150" fill="#fde68a" opacity="0.16"/>
+  <g transform="translate(400,250)">
+    <path d="M0,-120 L22,-65 L75,-78 L58,-22 L115,0 L62,38 L78,92 L18,62 L0,115 L-18,62 L-78,92 L-62,38 L-115,0 L-58,-22 L-75,-78 L-22,-65 Z" fill="#f59e0b" opacity="0.92"/>
+    <path d="M0,-95 L16,-48 L56,-58 L42,-16 L85,0 L46,28 L58,68 L14,46 L0,86 L-14,46 L-58,68 L-46,28 L-85,0 L-42,-16 L-56,-58 L-16,-48 Z" fill="#ea580c" opacity="0.82"/>
+    <line x1="0" y1="86" x2="0" y2="155" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <circle cx="170" cy="140" r="12" fill="#fde047" opacity="0.45"/>
+  <circle cx="640" cy="130" r="16" fill="#fef08a" opacity="0.35"/>
+  <circle cx="185" cy="365" r="10" fill="#fed7aa" opacity="0.5"/>
+  <circle cx="620" cy="355" r="14" fill="#fde047" opacity="0.4"/>
+</svg>

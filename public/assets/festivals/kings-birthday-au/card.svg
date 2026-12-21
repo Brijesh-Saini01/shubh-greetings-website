@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="King's Birthday royal gold crown and deep blue">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="155" fill="#fde047" opacity="0.14"/>
+  <g transform="translate(400,255)">
+    <path d="M-115,58 L-128,-48 L-52,-6 L0,-92 L52,-6 L128,-48 L115,58 Z" fill="#fde047"/>
+    <rect x="-115" y="58" width="230" height="28" rx="8" fill="#d97706"/>
+    <circle cx="0" cy="-94" r="11" fill="#ffffff"/>
+    <circle cx="0" cy="18" r="14" fill="#1d4ed8"/>
+  </g>
+</svg>
