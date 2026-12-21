@@ -1,0 +1,8 @@
+{
+  "name": "shubh-greetings-website",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -319,8 +319,19 @@ export function buildFriendlyShareInvite({
 
 // Reads either a compact `?g=...` wish link or legacy `?festival=...&lang=...&sender=...&msg=...`
 export function parseWishSearchParams(searchParams) {
-  const compactParam = searchParams.get("g");
-  if (compactParam) {
+  if (searchParams.has("g")) {
+    const compactParam = (searchParams.get("g") || "").trim();
+    if (!compactParam) {
+      return {
+        festival: "",
+        senderName: "",
+        message: "",
+        language: "English",
+        isSharedGreeting: false,
+        invalidLink: true,
+        pendingCompressedCode: "",
+      };
+    }
     if (isCompressedWishCode(compactParam)) {
       return {
         festival: "",

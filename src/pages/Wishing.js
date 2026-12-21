@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { FaGift, FaGlobe, FaRedo, FaStar } from "react-icons/fa";
+import { Link, useSearchParams } from "react-router-dom";
+import { FaGift, FaGlobe, FaHome, FaRedo, FaStar } from "react-icons/fa";
 import {
   EVENT_CATEGORIES,
   FESTIVAL_CALENDAR,
@@ -333,12 +333,36 @@ function Wishing() {
       <section className="section">
         {invalidLinkNotice && (
           <div className="container" style={{ marginBottom: "1rem" }}>
-            <div className="alert-inline alert-error" role="alert">
+            <div
+              className="alert-inline alert-error"
+              role="alert"
+              style={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "0.75rem",
+              }}
+            >
               <span>
                 {isHindi
                   ? "यह शुभकामना लिंक अधूरा या अमान्य है। आप नीचे से एक नई शुभकामना बना सकते हैं।"
                   : "This greeting link looks incomplete or invalid. You can create a fresh greeting below."}
               </span>
+              <Link
+                to="/"
+                className="btn btn-outline"
+                style={{
+                  textDecoration: "none",
+                  background: "var(--surface)",
+                  color: "var(--text-primary)",
+                  padding: "0.45rem 0.9rem",
+                  fontSize: "0.85rem",
+                  flexShrink: 0,
+                }}
+              >
+                <FaHome aria-hidden="true" />
+                <span>{isHindi ? "होम पेज" : "Return Home"}</span>
+              </Link>
             </div>
           </div>
         )}

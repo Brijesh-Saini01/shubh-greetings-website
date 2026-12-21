@@ -89,11 +89,26 @@ test("keeps legacy query-parameter URLs working (msg and message aliases)", () =
 });
 
 test("handles corrupted or invalid compact links gracefully without throwing", () => {
-  for (const bad of ["u.not!!!valid", "u.e30", "garbage", "u.YWJj"]) {
+  for (const bad of ["", "   ", "u.not!!!valid", "u.e30", "garbage", "u.YWJj"]) {
     const res = parseWishSearchParams(new URLSearchParams({ g: bad }));
     expect(res.isSharedGreeting).toBe(false);
     expect(res.invalidLink).toBe(true);
   }
+});
+
+test("decodes exact reported production Makar Sankranti shared link from Brijesh", () => {
+  const params = new URLSearchParams(
+    "g=u.eyJmIjoibWFrYXItc2Fua3JhbnRpIiwicyI6IkJyaWplc2gifQ"
+  );
+  expect(parseWishSearchParams(params)).toEqual({
+    festival: "Makar Sankranti",
+    senderName: "Brijesh",
+    message: "",
+    language: "English",
+    isSharedGreeting: true,
+    isCompact: true,
+    pendingCompressedCode: "",
+  });
 });
 
 test("builds friendly festival-specific share invites with clean clickable URL", () => {
