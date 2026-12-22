@@ -8,6 +8,9 @@
 // - Fails silently when unconfigured or blocked by ad blockers.
 
 export const GA_CONSENT_KEY = "sg-analytics-consent";
+// Public GA4 Measurement ID fallback used strictly in production builds when
+// REACT_APP_GA_MEASUREMENT_ID is omitted (not a secret; visible in gtag.js URL).
+const DEFAULT_PRODUCTION_MEASUREMENT_ID = "G-ZG9M0D93TG";
 const GA_SCRIPT_ATTR = "data-ga-measurement-id";
 const GA_ID_PATTERN = /^G-[A-Z0-9]+$/i;
 
@@ -40,12 +43,18 @@ const lastEventTimestamps = new Map();
 const DEDUPE_WINDOW_MS = 450;
 
 export function getMeasurementId() {
-  const raw =
-    typeof process !== "undefined" && process.env
-      ? process.env.REACT_APP_GA_MEASUREMENT_ID
-      : "";
-  const id = String(raw || "").trim();
-  return GA_ID_PATTERN.test(id) ? id : "";
+  // Read directly without `typeof process !== "undefined"` guard:
+  // CRA DefinePlugin statically replaces `process.env.REACT_APP_*` in browser builds
+  // where `window.process` does NOT exist at runtime!
+  const raw = process.env.REACT_APP_GA_MEASUREMENT_ID;
+  if (raw !== undefined) {
+    const id = String(raw).trim();
+    return GA_ID_PATTERN.test(id) ? id : "";
+  }
+  if (process.env.NODE_ENV === "production") {
+    return DEFAULT_PRODUCTION_MEASUREMENT_ID;
+  }
+  return "";
 }
 
 export function isAnalyticsConfigured() {
@@ -68,11 +77,7 @@ export function isLocalDevelopmentHost() {
 }
 
 function isDebugEnabled() {
-  return (
-    typeof process !== "undefined" &&
-    process.env &&
-    process.env.REACT_APP_GA_DEBUG === "true"
-  );
+  return process.env.REACT_APP_GA_DEBUG === "true";
 }
 
 export function getAnalyticsConsent() {
@@ -175,10 +180,14 @@ export function initAnalytics() {
   }
 
   if (!gaConfigured) {
+    // Consent Mode v2: default denied, then update to granted (initAnalytics only runs after opt-in)
     gtag("consent", "default", {
       ad_storage: "denied",
       ad_user_data: "denied",
       ad_personalization: "denied",
+      analytics_storage: "denied",
+    });
+    gtag("consent", "update", {
       analytics_storage: "granted",
     });
     gtag("js", new Date());
@@ -213,6 +222,7 @@ export function setAnalyticsConsent(choice) {
     }
   } else if (typeof window.gtag === "function" && gaConfigured) {
     window.gtag("consent", "update", { analytics_storage: "denied" });
+    lastTrackedPath = null;
   }
 }
 

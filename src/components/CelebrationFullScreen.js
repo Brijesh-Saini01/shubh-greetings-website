@@ -1,17 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  FaArrowLeft,
   FaCheck,
   FaCopy,
   FaDownload,
+  FaEdit,
   FaFacebookF,
   FaInstagram,
   FaPlusCircle,
   FaShareAlt,
   FaTelegramPlane,
-  FaVolumeMute,
-  FaVolumeUp,
   FaWhatsapp,
 } from "react-icons/fa";
 import {
@@ -19,6 +17,11 @@ import {
   getOccasionMeta,
 } from "../data/celebrationsConfig";
 import { celebrationAudio } from "../utils/celebrationAudio";
+import {
+  buildCelebrationShareInvite,
+  buildCompactCelebrationUrl,
+  buildCompactCelebrationUrlAsync,
+} from "../utils/celebrationLinkCodec";
 import { exportStudioCard } from "../utils/celebrationImage";
 import {
   trackGreetingDownloaded,
@@ -26,21 +29,40 @@ import {
 } from "../utils/analytics";
 import CelebrationCanvasEditor from "./CelebrationCanvasEditor";
 
-function buildLocalShareUrl(greeting) {
-  if (typeof window === "undefined") return "";
-  const params = new URLSearchParams();
-  params.set("occasion", greeting.occasion);
-  params.set("sender", (greeting.senderName || "").slice(0, 60));
-  params.set("recipient", (greeting.recipientName || "").slice(0, 60));
-  params.set("rel", greeting.relationship || "");
-  params.set("lang", greeting.language || "en");
-  params.set("style", greeting.style || "heartfelt");
-  params.set("bg", greeting.backgroundId || "birthday-balloons");
-  params.set("anim", greeting.animation || "confetti");
-  if (greeting.occasionDate) params.set("date", greeting.occasionDate);
-  if (greeting.message) params.set("msg", greeting.message.slice(0, 420));
-  params.set("view", "full");
-  return `${window.location.origin}/celebrations?${params.toString()}`;
+export const CELEBRATION_STAGES = {
+  CREATE_WISHING_CLICKED: "CREATE_WISHING_CLICKED",
+  PREPARING_GREETING: "PREPARING_GREETING",
+  ANIMATED_TRANSITION: "ANIMATED_TRANSITION",
+  FULL_SCREEN_GREETING_REVEAL: "FULL_SCREEN_GREETING_REVEAL",
+  FINAL_GREETING_VISIBLE: "FINAL_GREETING_VISIBLE",
+};
+
+const TRANSITION_SPARKLES = [
+  { id: 1, x: "50%", y: "48%", tx: "-32vw", ty: "-26vh", size: "10px", delay: "0.02s" },
+  { id: 2, x: "50%", y: "48%", tx: "34vw", ty: "-22vh", size: "11px", delay: "0.06s" },
+  { id: 3, x: "50%", y: "50%", tx: "-28vw", ty: "24vh", size: "9px", delay: "0.08s" },
+  { id: 4, x: "50%", y: "50%", tx: "30vw", ty: "22vh", size: "10px", delay: "0.04s" },
+  { id: 5, x: "50%", y: "46%", tx: "-16vw", ty: "-32vh", size: "12px", delay: "0.1s" },
+  { id: 6, x: "50%", y: "46%", tx: "18vw", ty: "-30vh", size: "12px", delay: "0.09s" },
+  { id: 7, x: "50%", y: "52%", tx: "-38vw", ty: "4vh", size: "8px", delay: "0.12s" },
+  { id: 8, x: "50%", y: "52%", tx: "38vw", ty: "-4vh", size: "8px", delay: "0.11s" },
+];
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function setMetaContent(selector, value) {
+  if (typeof document === "undefined") return null;
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const prev = el.getAttribute("content");
+  el.setAttribute("content", value);
+  return { el, prev };
 }
 
 export default function CelebrationFullScreen({
@@ -48,64 +70,169 @@ export default function CelebrationFullScreen({
   onBack,
   onCreateAnother,
 }) {
-  const [revealed, setRevealed] = useState(false);
-  const [muted, setMuted] = useState(greeting.audio === "soft-none");
+  const [stage, setStage] = useState(CELEBRATION_STAGES.CREATE_WISHING_CLICKED);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+  const [compressedShareUrl, setCompressedShareUrl] = useState("");
+  const timersRef = useRef([]);
+  const copyTimerRef = useRef(null);
+  const statusTimerRef = useRef(null);
 
+  const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   const occMeta = useMemo(() => getOccasionMeta(greeting.occasion), [greeting.occasion]);
   const gParts = useMemo(
     () => getGreetingParts(greeting.occasion, greeting.language),
     [greeting.occasion, greeting.language]
   );
+  const isHindi = greeting.language === "hi";
 
-  const shareUrl = useMemo(() => buildLocalShareUrl(greeting), [greeting]);
-  const shareText = useMemo(() => {
-    return [
-      `${occMeta.emoji} ${gParts.prefix}${greeting.recipientName ? `, ${greeting.recipientName}` : ""}!`,
-      greeting.message || "",
-      greeting.senderName ? `${gParts.from} ${greeting.senderName}` : "",
-      shareUrl,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-  }, [occMeta.emoji, gParts, greeting.recipientName, greeting.message, greeting.senderName, shareUrl]);
+  const syncShareUrl = useMemo(() => {
+    if (typeof window === "undefined") return "";
+    return buildCompactCelebrationUrl({
+      origin: window.location.origin,
+      greeting,
+    });
+  }, [greeting]);
+
+  useEffect(() => {
+    let active = true;
+    setCompressedShareUrl("");
+    if (typeof window === "undefined" || !(greeting.message || "").trim()) {
+      return () => {
+        active = false;
+      };
+    }
+    buildCompactCelebrationUrlAsync({
+      origin: window.location.origin,
+      greeting,
+    }).then((asyncUrl) => {
+      if (active && asyncUrl && asyncUrl.length < syncShareUrl.length) {
+        setCompressedShareUrl(asyncUrl);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [greeting, syncShareUrl]);
+
+  const shareUrl = compressedShareUrl || syncShareUrl;
+
+  const shareText = useMemo(
+    () =>
+      buildCelebrationShareInvite({
+        occasionLabel: occMeta.shortLabel || occMeta.label,
+        emoji: occMeta.emoji,
+        recipientName: greeting.recipientName,
+        senderName: greeting.senderName,
+        isHindi,
+        url: shareUrl,
+      }),
+    [occMeta, greeting.recipientName, greeting.senderName, isHindi, shareUrl]
+  );
 
   const canNativeShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  // Elegant card-opening entrance + safe audio lifecycle
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  // Update dynamic document metadata while viewing greeting (restored on exit)
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const prevTitle = document.title;
+    const recipient = (greeting.recipientName || "").trim();
+    const sender = (greeting.senderName || "").trim();
+    const nextTitle = recipient
+      ? `${occMeta.emoji} ${gParts.prefix}, ${recipient}! — Shubh Greetings`
+      : `${occMeta.emoji} ${gParts.prefix} — Shubh Greetings`;
+    const nextDesc = sender
+      ? `${sender} sent a personalized ${occMeta.shortLabel || occMeta.label} greeting on Shubh Greetings.`
+      : `Open a personalized ${occMeta.shortLabel || occMeta.label} greeting on Shubh Greetings.`;
+
+    document.title = nextTitle;
+    const savedMetas = [
+      setMetaContent('meta[name="description"]', nextDesc),
+      setMetaContent('meta[property="og:title"]', nextTitle),
+      setMetaContent('meta[property="og:description"]', nextDesc),
+    ].filter(Boolean);
+
+    return () => {
+      document.title = prevTitle;
+      savedMetas.forEach(({ el, prev }) => {
+        if (prev === null) el.removeAttribute("content");
+        else el.setAttribute("content", prev);
+      });
+    };
+  }, [occMeta, gParts.prefix, greeting.recipientName, greeting.senderName]);
+
+  // Fast, elegant 5-stage animated reveal sequence + scroll lock + smart music lifecycle
   useEffect(() => {
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    const openTimer = window.setTimeout(() => setRevealed(true), 80);
+    clearTimers();
+    const schedule = (fn, delay) => {
+      const id = window.setTimeout(fn, delay);
+      timersRef.current.push(id);
+    };
 
-    if (greeting.audio && greeting.audio !== "soft-none" && !muted) {
-      celebrationAudio.start(greeting.audio);
-    } else {
-      celebrationAudio.stop();
-    }
+    const tPrep = reducedMotion ? 40 : 120;
+    const tTrans = reducedMotion ? 120 : 380;
+    const tReveal = reducedMotion ? 220 : 860;
+    const tFinal = reducedMotion ? 340 : 1240;
+
+    schedule(() => setStage(CELEBRATION_STAGES.PREPARING_GREETING), tPrep);
+    schedule(() => {
+      setStage(CELEBRATION_STAGES.ANIMATED_TRANSITION);
+      // Start music cleanly once transition begins (only if enabled & allowed)
+      if (greeting.audio && greeting.audio !== "soft-none") {
+        celebrationAudio.start(greeting.audio, { fromStart: true });
+      }
+    }, tTrans);
+    schedule(() => setStage(CELEBRATION_STAGES.FULL_SCREEN_GREETING_REVEAL), tReveal);
+    schedule(() => setStage(CELEBRATION_STAGES.FINAL_GREETING_VISIBLE), tFinal);
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        clearTimers();
+        celebrationAudio.stop();
+        onBack();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      window.clearTimeout(openTimer);
+      clearTimers();
+      window.removeEventListener("keydown", onKeyDown);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+      if (statusTimerRef.current) {
+        window.clearTimeout(statusTimerRef.current);
+        statusTimerRef.current = null;
+      }
       document.body.style.overflow = prevBody;
       document.documentElement.style.overflow = prevHtml;
       celebrationAudio.stop();
     };
-  }, [greeting.audio, muted]);
+  }, [greeting.audio, reducedMotion, clearTimers, onBack]);
 
-  const toggleAudio = () => {
-    setMuted((prev) => {
-      const next = !prev;
-      if (next) celebrationAudio.stop();
-      else celebrationAudio.start(greeting.audio);
-      return next;
-    });
-  };
+  const showStatus = useCallback((msg) => {
+    setStatusMsg(msg);
+    if (statusTimerRef.current) {
+      window.clearTimeout(statusTimerRef.current);
+    }
+    statusTimerRef.current = window.setTimeout(() => {
+      setStatusMsg("");
+      statusTimerRef.current = null;
+    }, 3400);
+  }, []);
 
   const handleCopy = async () => {
     try {
@@ -117,12 +244,20 @@ export default function CelebrationFullScreen({
         relationshipCategory: greeting.relationship,
         language: greeting.language,
       });
-      setStatusMsg(
-        "Link copied! Note: text details are encoded in the URL (uploaded photos stay local unless downloaded)."
+      showStatus(
+        isHindi
+          ? "छोटा शुभकामना लिंक कॉपी हो गया! (फ़ोटो केवल डिवाइस पर सुरक्षित रहती है)"
+          : "Short greeting link copied! (Uploaded photos stay local unless downloaded.)"
       );
-      window.setTimeout(() => setCopied(false), 2600);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 2600);
     } catch {
-      setStatusMsg("Could not copy automatically. Please copy the URL manually.");
+      showStatus("Could not copy automatically. Please copy the URL manually.");
     }
   };
 
@@ -142,7 +277,7 @@ export default function CelebrationFullScreen({
         });
         return;
       } catch {
-        // Fallback to download/copy instructions
+        // Fall through to copy instructions
       }
     }
     try {
@@ -150,8 +285,8 @@ export default function CelebrationFullScreen({
     } catch {
       // Ignore clipboard failure
     }
-    setStatusMsg(
-      "Instagram web does not support direct posting. Download PNG/JPG or paste the copied message into a DM/Story!"
+    showStatus(
+      "Message & link copied! Paste into Instagram DM/Story or download PNG/JPG."
     );
   };
 
@@ -194,212 +329,219 @@ export default function CelebrationFullScreen({
           relationshipCategory: greeting.relationship,
         });
       }
-      setStatusMsg(
+      showStatus(
         ok
           ? `Downloaded high-resolution ${format.toUpperCase()} card!`
           : "Could not export image in this browser."
       );
     } catch {
-      setStatusMsg("Image export failed. Please try again.");
+      showStatus("Image export failed. Please try again.");
     } finally {
       setExporting(false);
     }
   };
 
-  const floatingEmojis = useMemo(() => {
-    if (greeting.animation === "hearts") return ["❤️", "💕", "💖", "💗"];
-    if (greeting.animation === "balloons") return ["🎈", "🎉", "🎈", "✨"];
-    if (greeting.animation === "petals") return ["🌸", "🌺", "🌼", "🌸"];
-    if (greeting.animation === "confetti") return ["🎊", "🎉", "✨", "🌟"];
-    return ["✨", "🌟", "✨", "💫"];
-  }, [greeting.animation]);
+  const isPreparing =
+    stage === CELEBRATION_STAGES.CREATE_WISHING_CLICKED ||
+    stage === CELEBRATION_STAGES.PREPARING_GREETING;
+  const isTransitioning = stage === CELEBRATION_STAGES.ANIMATED_TRANSITION;
+  const isRevealing =
+    stage === CELEBRATION_STAGES.FULL_SCREEN_GREETING_REVEAL ||
+    stage === CELEBRATION_STAGES.FINAL_GREETING_VISIBLE;
+  const isFinal = stage === CELEBRATION_STAGES.FINAL_GREETING_VISIBLE;
 
   const content = (
     <div
-      className={`sg-cel-fs-overlay ${revealed ? "is-revealed" : ""}`}
+      className={`sg-cel-fs-overlay sg-cel-stage-${stage.toLowerCase()} ${
+        isRevealing ? "is-revealed" : ""
+      } ${reducedMotion ? "is-reduced-motion" : ""}`}
+      data-stage={stage}
       role="dialog"
       aria-modal="true"
       aria-label={`${gParts.prefix} full-screen greeting`}
     >
+      <div className="sg-cel-fs-ambient" aria-hidden="true" />
       <div className="sg-cel-fs-scrim" aria-hidden="true" />
 
-      {floatingEmojis.map((em, i) => (
-        <span
-          key={`${em}-${i}`}
-          className={`sg-cel-sticker sg-cel-st-${i + 1}`}
-          aria-hidden="true"
-        >
-          {em}
-        </span>
-      ))}
-
-      {/* Top Controls */}
-      <div className="sg-cel-fs-topbar">
-        <button
-          type="button"
-          className="sg-cel-fs-pill-btn"
-          onClick={() => {
-            celebrationAudio.stop();
-            onBack();
-          }}
-        >
-          <FaArrowLeft aria-hidden="true" />
-          <span>Back to Editor</span>
-        </button>
-
-        {greeting.audio && greeting.audio !== "soft-none" && (
-          <button
-            type="button"
-            className="sg-cel-fs-pill-btn"
-            onClick={toggleAudio}
-            aria-label={muted ? "Unmute music" : "Mute music"}
-          >
-            {muted ? <FaVolumeMute aria-hidden="true" /> : <FaVolumeUp aria-hidden="true" />}
-            <span>{muted ? "Muted" : "Music On"}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Main Animated Presentation Card */}
-      <div className={`sg-studio-fs-shell ${revealed ? "is-revealed" : ""}`}>
-        <div className="sg-studio-fs-card-frame">
-          <CelebrationCanvasEditor
-            design={greeting}
-            interactive={false}
-            zoom={1}
-          />
-        </div>
-
-        {/* Sharing & Export Bar */}
-        <div className="sg-cel-fs-share-row" style={{ marginTop: "0.95rem" }}>
-          <button
-            type="button"
-            className="sg-cel-fs-share-btn"
-            disabled={exporting}
-            onClick={() => handleExport("png")}
-          >
-            <FaDownload aria-hidden="true" />
-            <span>Download PNG</span>
-          </button>
-          <button
-            type="button"
-            className="sg-cel-fs-share-btn"
-            disabled={exporting}
-            onClick={() => handleExport("jpg")}
-          >
-            <FaDownload aria-hidden="true" />
-            <span>Download JPG</span>
-          </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sg-cel-fs-share-btn"
-            onClick={() =>
-              trackGreetingShared({
-                occasion: greeting.occasion,
-                sharingPlatform: "whatsapp",
-                relationshipCategory: greeting.relationship,
-                language: greeting.language,
-              })
-            }
-          >
-            <FaWhatsapp aria-hidden="true" />
-            <span>WhatsApp</span>
-          </a>
-          <a
-            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sg-cel-fs-share-btn"
-            onClick={() =>
-              trackGreetingShared({
-                occasion: greeting.occasion,
-                sharingPlatform: "facebook",
-                relationshipCategory: greeting.relationship,
-                language: greeting.language,
-              })
-            }
-          >
-            <FaFacebookF aria-hidden="true" />
-            <span>Facebook</span>
-          </a>
-          <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sg-cel-fs-share-btn"
-            onClick={() =>
-              trackGreetingShared({
-                occasion: greeting.occasion,
-                sharingPlatform: "telegram",
-                relationshipCategory: greeting.relationship,
-                language: greeting.language,
-              })
-            }
-          >
-            <FaTelegramPlane aria-hidden="true" />
-            <span>Telegram</span>
-          </a>
-          <button
-            type="button"
-            className="sg-cel-fs-share-btn"
-            onClick={handleInstagramShare}
-          >
-            <FaInstagram aria-hidden="true" />
-            <span>Instagram</span>
-          </button>
-          <button
-            type="button"
-            className="sg-cel-fs-share-btn"
-            onClick={handleCopy}
-          >
-            {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
-            <span>{copied ? "Copied" : "Copy Link"}</span>
-          </button>
-          {canNativeShare && (
-            <button
-              type="button"
-              className="sg-cel-fs-share-btn"
-              onClick={handleNativeShare}
-            >
-              <FaShareAlt aria-hidden="true" />
-              <span>Share</span>
-            </button>
-          )}
-        </div>
-
-        {statusMsg && (
-          <p className="sg-cel-fs-status" role="status" aria-live="polite" style={{ marginTop: "0.55rem", textAlign: "center" }}>
-            {statusMsg}
+      {/* Stage 1 & 2: Brief Preparing Greeting Glow */}
+      {isPreparing && (
+        <div className="sg-cel-prep-layer" aria-live="polite">
+          <div className="sg-cel-prep-orb" aria-hidden="true">
+            <span>{occMeta.emoji}</span>
+          </div>
+          <p className="sg-cel-prep-text">
+            {isHindi ? "आपकी शुभकामना तैयार हो रही है..." : "Preparing your special wish..."}
           </p>
-        )}
-
-        <div className="sg-cel-fs-footer-btns" style={{ marginTop: "0.75rem" }}>
-          <button
-            type="button"
-            className="btn btn-gold"
-            onClick={() => {
-              celebrationAudio.stop();
-              onCreateAnother();
-            }}
-          >
-            <FaPlusCircle aria-hidden="true" />
-            <span>Create Another</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost-light"
-            onClick={() => {
-              celebrationAudio.stop();
-              onBack();
-            }}
-          >
-            <FaArrowLeft aria-hidden="true" />
-            <span>Back</span>
-          </button>
         </div>
-      </div>
+      )}
+
+      {/* Stage 3: Elegant Sparkle & Light Transition Burst */}
+      {isTransitioning && (
+        <div className="sg-cel-transition-burst" aria-hidden="true">
+          <div className="sg-cel-light-flash" />
+          {TRANSITION_SPARKLES.map((sp) => (
+            <span
+              key={sp.id}
+              className="sg-cel-burst-spark"
+              style={{
+                left: sp.x,
+                top: sp.y,
+                width: sp.size,
+                height: sp.size,
+                "--sp-tx": sp.tx,
+                "--sp-ty": sp.ty,
+                "--sp-delay": sp.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Stage 4 & 5: Completely Distraction-Free Full-Screen Greeting */}
+      {isRevealing && (
+        <div className={`sg-studio-fs-shell ${isFinal ? "is-final" : "is-entering"}`}>
+          <div className="sg-studio-fs-card-frame">
+            <CelebrationCanvasEditor
+              design={greeting}
+              interactive={false}
+              zoom={1}
+            />
+          </div>
+
+          <div className={`sg-cel-fs-actions-tray ${isFinal ? "is-visible" : ""}`}>
+            <div className="sg-cel-fs-share-row">
+              <button
+                type="button"
+                className="sg-cel-fs-share-btn"
+                disabled={exporting}
+                onClick={() => handleExport("png")}
+              >
+                <FaDownload aria-hidden="true" />
+                <span>PNG</span>
+              </button>
+              <button
+                type="button"
+                className="sg-cel-fs-share-btn"
+                disabled={exporting}
+                onClick={() => handleExport("jpg")}
+              >
+                <FaDownload aria-hidden="true" />
+                <span>JPG</span>
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sg-cel-fs-share-btn"
+                onClick={() =>
+                  trackGreetingShared({
+                    occasion: greeting.occasion,
+                    sharingPlatform: "whatsapp",
+                    relationshipCategory: greeting.relationship,
+                    language: greeting.language,
+                  })
+                }
+              >
+                <FaWhatsapp aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sg-cel-fs-share-btn"
+                onClick={() =>
+                  trackGreetingShared({
+                    occasion: greeting.occasion,
+                    sharingPlatform: "facebook",
+                    relationshipCategory: greeting.relationship,
+                    language: greeting.language,
+                  })
+                }
+              >
+                <FaFacebookF aria-hidden="true" />
+                <span>Facebook</span>
+              </a>
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sg-cel-fs-share-btn"
+                onClick={() =>
+                  trackGreetingShared({
+                    occasion: greeting.occasion,
+                    sharingPlatform: "telegram",
+                    relationshipCategory: greeting.relationship,
+                    language: greeting.language,
+                  })
+                }
+              >
+                <FaTelegramPlane aria-hidden="true" />
+                <span>Telegram</span>
+              </a>
+              <button
+                type="button"
+                className="sg-cel-fs-share-btn"
+                onClick={handleInstagramShare}
+              >
+                <FaInstagram aria-hidden="true" />
+                <span>Instagram</span>
+              </button>
+              <button
+                type="button"
+                className="sg-cel-fs-share-btn"
+                onClick={handleCopy}
+              >
+                {copied ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
+                <span>{copied ? "Copied" : "Copy Link"}</span>
+              </button>
+              {canNativeShare && (
+                <button
+                  type="button"
+                  className="sg-cel-fs-share-btn"
+                  onClick={handleNativeShare}
+                >
+                  <FaShareAlt aria-hidden="true" />
+                  <span>Share</span>
+                </button>
+              )}
+            </div>
+
+            {statusMsg && (
+              <p className="sg-cel-fs-status" role="status" aria-live="polite">
+                {statusMsg}
+              </p>
+            )}
+
+            <div className="sg-cel-fs-exit-row">
+              <button
+                type="button"
+                className="sg-cel-fs-quiet-btn"
+                onClick={() => {
+                  clearTimers();
+                  celebrationAudio.stop();
+                  onBack();
+                }}
+              >
+                <FaEdit aria-hidden="true" />
+                <span>Edit Greeting</span>
+              </button>
+              <button
+                type="button"
+                className="sg-cel-fs-quiet-btn is-accent"
+                onClick={() => {
+                  clearTimers();
+                  celebrationAudio.stop();
+                  onCreateAnother();
+                }}
+              >
+                <FaPlusCircle aria-hidden="true" />
+                <span>Create Another</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 

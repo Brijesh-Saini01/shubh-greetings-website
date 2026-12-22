@@ -20,52 +20,29 @@
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-    <!-- Prevent flash of incorrect theme before React hydrates -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem("sg-theme");
-          if (saved === "light") saved = "pure-light";
-          if (saved === "dark") saved = "midnight-dark";
-          var valid = [
-            "pure-light",
-            "midnight-dark",
-            "ocean-blue",
-            "royal-purple",
-            "sunset-orange",
-            "rose-pink",
-            "nature-green",
-            "golden-luxury",
-          ];
-          var prefersDark =
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var resolved =
-            valid.indexOf(saved) !== -1
-              ? saved
-              : prefersDark
-              ? "midnight-dark"
-              : "pure-light";
-          var isDark = resolved === "midnight-dark";
-          document.documentElement.setAttribute("data-theme", resolved);
-          document.documentElement.setAttribute(
-            "data-theme-mode",
-            isDark ? "dark" : "light"
-          );
-          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-        } catch (e) {
-          document.documentElement.setAttribute("data-theme", "pure-light");
-        }
-      })();
-    </script>
+    <!-- Prevent flash of incorrect theme & activate non-blocking fonts (no inline scripts for strict CSP) -->
+    <script src="%PUBLIC_URL%/theme-init.js"></script>
 
-    <!-- Optimized Google Fonts loading (loaded once with display=swap) -->
+    <!-- Optimized non-render-blocking Google Fonts (core scripts loaded immediately; other Indic scripts loaded on demand) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
     />
+    <link
+      id="sg-core-fonts"
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <title>Shubh Greetings – Personalized Festive Wishes &amp; Greeting Cards</title>
   </head>

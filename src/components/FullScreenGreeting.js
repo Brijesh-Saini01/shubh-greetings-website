@@ -33,6 +33,7 @@ import {
 import { festivalAudio } from "../utils/festivalAudio";
 import { trackEvent, trackGreetingShared } from "../utils/analytics";
 import FestivalParticles from "./FestivalParticles";
+import "../styles/fullscreen.css";
 
 function getCountdownParts(targetMs, nowMs = Date.now()) {
   const remaining = Math.max(0, targetMs - nowMs);
@@ -248,6 +249,18 @@ const ENVELOPE_ORBIT_SPARKLES = [
   { id: 6, left: "102%", top: "74%", delay: "0.3s" },
 ];
 
+// Lightweight pure-CSS burst sparkles radiating outward for each countdown digit (3 -> 2 -> 1)
+const COUNTDOWN_SPARKLES = [
+  { id: 1, angle: "0deg", dist: "138px", size: "10px", delay: "0.02s" },
+  { id: 2, angle: "45deg", dist: "124px", size: "8px", delay: "0.06s" },
+  { id: 3, angle: "90deg", dist: "142px", size: "11px", delay: "0.03s" },
+  { id: 4, angle: "135deg", dist: "128px", size: "8px", delay: "0.08s" },
+  { id: 5, angle: "180deg", dist: "140px", size: "10px", delay: "0.04s" },
+  { id: 6, angle: "225deg", dist: "126px", size: "9px", delay: "0.07s" },
+  { id: 7, angle: "270deg", dist: "144px", size: "11px", delay: "0.05s" },
+  { id: 8, angle: "315deg", dist: "122px", size: "8px", delay: "0.09s" },
+];
+
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -313,6 +326,8 @@ export default function FullScreenGreeting({
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState("");
   const timersRef = useRef([]);
+  const feedbackTimerRef = useRef(null);
+  const copiedTimerRef = useRef(null);
   const stageRef = useRef(GREETING_STAGES.INITIAL_SCREEN);
   const countdownRef = useRef(3);
   const hasStartedRef = useRef(false);
@@ -435,7 +450,7 @@ export default function FullScreenGreeting({
   const canNativeShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  const reducedMotion = prefersReducedMotion();
+  const reducedMotion = useMemo(() => (isOpen ? prefersReducedMotion() : false), [isOpen]);
 
   // Lock background scrolling completely while full-screen greeting is open
   useEffect(() => {
@@ -762,9 +777,29 @@ export default function FullScreenGreeting({
     [clearTimers, reducedMotion, schedule, transitionTo]
   );
 
+  // Clean up feedback & copied timers on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        window.clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = null;
+      }
+      if (copiedTimerRef.current) {
+        window.clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const showTempFeedback = useCallback((text) => {
     setFeedback(text);
-    window.setTimeout(() => setFeedback(""), 3200);
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedback("");
+      feedbackTimerRef.current = null;
+    }, 3200);
   }, []);
 
   const copyToClipboard = useCallback(
@@ -773,7 +808,13 @@ export default function FullScreenGreeting({
         await navigator.clipboard.writeText(text);
         setCopied(true);
         showTempFeedback(successNote);
-        window.setTimeout(() => setCopied(false), 2600);
+        if (copiedTimerRef.current) {
+          window.clearTimeout(copiedTimerRef.current);
+        }
+        copiedTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copiedTimerRef.current = null;
+        }, 2600);
       } catch {
         showTempFeedback(
           "Copy unavailable — please copy the link from the address bar."
@@ -1013,28 +1054,68 @@ export default function FullScreenGreeting({
         </div>
       )}
 
-      {/* ================= STAGE 3: COUNTDOWN (3 -> 2 -> 1) ================= */}
+      {/* ================= STAGE 3: ENHANCED ANIMATED COUNTDOWN (3 -> 2 -> 1) ================= */}
       {isCountdown && (
         <div
-          className="fs-stage-panel fs-countdown-panel"
+          className="fs-countdown-backdrop"
           aria-live="assertive"
           aria-label={`Opening in ${countdownNum}`}
         >
-          <div
-            className="fs-countdown-ring fs-countdown-ring-outer"
-            aria-hidden="true"
-          />
-          <div
-            className="fs-countdown-ring fs-countdown-ring-inner"
-            aria-hidden="true"
-          />
-          <span
-            key={`count-${countdownNum}`}
-            className="fs-countdown-number"
-            onAnimationEnd={handleCountdownAnimationEnd}
-          >
-            {countdownNum}
-          </span>
+          <div className="fs-stage-panel fs-countdown-panel">
+            <div
+              key={`glow-${countdownNum}`}
+              className="fs-countdown-glow"
+              aria-hidden="true"
+            />
+            <div
+              key={`ring-outer-${countdownNum}`}
+              className="fs-countdown-ring fs-countdown-ring-outer"
+              aria-hidden="true"
+            />
+            <div
+              key={`ring-inner-${countdownNum}`}
+              className="fs-countdown-ring fs-countdown-ring-inner"
+              aria-hidden="true"
+            />
+            <div
+              key={`sparks-${countdownNum}`}
+              className="fs-countdown-sparks"
+              aria-hidden="true"
+            >
+              {COUNTDOWN_SPARKLES.map((sp) => (
+                <span
+                  key={sp.id}
+                  className="fs-countdown-spark"
+                  style={{
+                    "--cd-angle": sp.angle,
+                    "--cd-dist": sp.dist,
+                    "--cd-size": sp.size,
+                    "--cd-delay": sp.delay,
+                  }}
+                />
+              ))}
+            </div>
+            <span
+              key={`count-${countdownNum}`}
+              className="fs-countdown-number"
+              onAnimationEnd={handleCountdownAnimationEnd}
+            >
+              {countdownNum}
+            </span>
+            <p className="fs-countdown-hint">
+              {isHindi ? "तैयार हो जाइए..." : "Get ready..."}
+            </p>
+            <div className="fs-countdown-dots" aria-hidden="true">
+              {[3, 2, 1].map((n) => (
+                <span
+                  key={n}
+                  className={`fs-countdown-dot ${
+                    n === countdownNum ? "is-active" : n > countdownNum ? "is-done" : ""
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

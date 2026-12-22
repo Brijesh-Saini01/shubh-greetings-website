@@ -28,9 +28,7 @@
     max(0.75rem, env(safe-area-inset-right))
     max(0.65rem, env(safe-area-inset-bottom))
     max(0.75rem, env(safe-area-inset-left));
-  animation:
-    sg-fade-in 0.35s ease-out both,
-    sg-ref-gradient 11s ease-in-out infinite;
+  animation: sg-fade-in 0.35s ease-out both;
 }
 
 /* ---------- Keyframes ---------- */
@@ -289,14 +287,7 @@
   animation-delay: 0.6s;
 }
 
-.fs-particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
+/* .fs-particles moved to shared pages.css for CSS code splitting */
 
 .fs-close-floating {
   position: absolute;
@@ -675,12 +666,10 @@
   from {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
   }
   to {
     opacity: 0;
     transform: translate3d(0, -16px, 0) scale(0.95);
-    filter: blur(4px);
   }
 }
 
@@ -689,27 +678,61 @@
   to { opacity: 0; }
 }
 
-/* Stage 3: Countdown 3 -> 2 -> 1 zoom-in, readable hold, zoom-out */
+/* Stage 3: Countdown 3 -> 2 -> 1 GPU-only scale-up, crisp hold, fade-out (~1.0s each) */
 @keyframes sg-count-zoom {
   0% {
     opacity: 0;
-    transform: scale(0.38);
-    filter: blur(8px);
+    transform: scale(0.32) translate3d(0, 8px, 0);
   }
-  24% {
+  20% {
     opacity: 1;
-    transform: scale(1.1);
-    filter: blur(0);
+    transform: scale(1.12) translate3d(0, 0, 0);
   }
-  72% {
+  32% {
     opacity: 1;
-    transform: scale(0.98);
-    filter: blur(0);
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(1.03) translate3d(0, 0, 0);
   }
   100% {
     opacity: 0;
-    transform: scale(1.62);
-    filter: blur(6px);
+    transform: scale(1.56) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes sg-count-glow-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  26% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  72% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+}
+
+@keyframes sg-count-spark-burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--cd-angle, 0deg)) translate3d(18px, 0, 0) scale(0.3);
+  }
+  22% {
+    opacity: 1;
+    transform: rotate(var(--cd-angle, 0deg)) translate3d(calc(var(--cd-dist, 120px) * 0.55), 0, 0) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--cd-angle, 0deg)) translate3d(var(--cd-dist, 120px), 0, 0) scale(0.2);
   }
 }
 
@@ -721,8 +744,8 @@
 }
 
 @keyframes sg-ring-expand {
-  0% { transform: scale(0.62); opacity: 0.72; }
-  100% { transform: scale(1.5); opacity: 0; }
+  0% { transform: scale(0.58); opacity: 0.78; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 
 /* Stage 4: Closed curtains settle cleanly into view before opening */
@@ -777,10 +800,44 @@
   animation: none;
 }
 
-/* ---------- Stage 3: Countdown (3 -> 2 -> 1) ---------- */
+/* ---------- Stage 3: Enhanced Animated Countdown (3 -> 2 -> 1) ---------- */
+.fs-countdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(30, 18, 62, 0.54) 0%,
+    rgba(7, 9, 24, 0.8) 58%,
+    rgba(2, 4, 14, 0.94) 100%
+  );
+  animation: sg-fade-in 0.25s ease-out both;
+}
+
 .fs-countdown-panel {
   position: relative;
-  min-height: 220px;
+  min-height: 260px;
+  gap: 0.55rem;
+}
+
+.fs-countdown-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(220px, 56vw, 400px);
+  height: clamp(220px, 56vw, 400px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(254, 240, 138, 0.52) 0%,
+    rgba(245, 158, 11, 0.22) 38%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: sg-count-glow-pulse 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .fs-countdown-ring {
@@ -788,29 +845,92 @@
   width: clamp(180px, 44vw, 290px);
   height: clamp(180px, 44vw, 290px);
   border-radius: 50%;
-  border: 2px solid rgba(254, 240, 138, 0.52);
-  box-shadow: 0 0 28px rgba(253, 224, 71, 0.28);
+  border: 2px solid rgba(254, 240, 138, 0.62);
+  box-shadow: 0 0 24px rgba(253, 224, 71, 0.26);
   pointer-events: none;
-  animation: sg-ring-expand 1.08s ease-out infinite;
+  animation: sg-ring-expand 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .fs-countdown-ring-inner {
   width: clamp(134px, 34vw, 218px);
   height: clamp(134px, 34vw, 218px);
-  border-color: rgba(255, 255, 255, 0.46);
-  animation-delay: 0.32s;
+  border-color: rgba(255, 255, 255, 0.52);
+  animation-delay: 0.14s;
+}
+
+.fs-countdown-sparks {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fs-countdown-spark {
+  position: absolute;
+  left: calc(var(--cd-size, 9px) * -0.5);
+  top: calc(var(--cd-size, 9px) * -0.5);
+  width: var(--cd-size, 9px);
+  height: var(--cd-size, 9px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fde047 55%, rgba(245, 158, 11, 0) 100%);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.9);
+  animation: sg-count-spark-burst 0.92s cubic-bezier(0.16, 0.84, 0.36, 1) var(--cd-delay, 0s) both;
 }
 
 .fs-countdown-number {
-  font-size: clamp(6rem, 26vw, 12rem);
+  position: relative;
+  z-index: 2;
+  font-size: clamp(6.2rem, 26vw, 12.5rem);
   font-weight: 800;
   line-height: 1;
-  background: linear-gradient(180deg, #ffffff 0%, #fde047 52%, #f59e0b 100%);
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 36px rgba(253, 224, 71, 0.88));
-  animation: sg-count-zoom 1.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+  filter: drop-shadow(0 6px 24px rgba(253, 224, 71, 0.72));
+  animation: sg-count-zoom 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fs-countdown-hint {
+  position: relative;
+  z-index: 2;
+  margin: 0.45rem 0 0;
+  font-size: clamp(0.86rem, 2.2vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(254, 240, 138, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.fs-countdown-dots {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.fs-countdown-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.fs-countdown-dot.is-active {
+  background: #fde047;
+  transform: scale(1.38);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
+}
+
+.fs-countdown-dot.is-done {
+  background: rgba(253, 224, 71, 0.65);
 }
 
 .fs-intro-gift-orb {
@@ -1743,7 +1863,9 @@
   filter: none;
 }
 
-.fs-overlay.is-reduced-motion .fs-countdown-ring {
+.fs-overlay.is-reduced-motion .fs-countdown-ring,
+.fs-overlay.is-reduced-motion .fs-countdown-glow,
+.fs-overlay.is-reduced-motion .fs-countdown-sparks {
   display: none;
 }
 
@@ -1800,6 +1922,8 @@
     animation: none !important;
   }
   .fs-countdown-ring,
+  .fs-countdown-glow,
+  .fs-countdown-sparks,
   .fs-reveal-veil,
   .fs-golden-burst {
     display: none !important;

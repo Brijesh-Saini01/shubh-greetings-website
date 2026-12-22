@@ -67,6 +67,16 @@ test("loads Google tag asynchronously only once with send_page_view disabled", (
   expect(scripts[0].src).toContain("G-TEST123456");
 
   expect(gtagMock).toHaveBeenCalledWith(
+    "consent",
+    "default",
+    expect.objectContaining({ analytics_storage: "denied", ad_storage: "denied" })
+  );
+  expect(gtagMock).toHaveBeenCalledWith(
+    "consent",
+    "update",
+    expect.objectContaining({ analytics_storage: "granted" })
+  );
+  expect(gtagMock).toHaveBeenCalledWith(
     "config",
     "G-TEST123456",
     expect.objectContaining({ send_page_view: false, anonymize_ip: true })

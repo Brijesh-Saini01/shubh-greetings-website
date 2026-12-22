@@ -50,6 +50,29 @@ const PAGE_TITLE_KEYS = {
   "/privacy": "privacySecurity",
 };
 
+// Lightweight route chunk prefetchers so hovering/focusing a nav link makes transitions instant
+const ROUTE_PREFETCHERS = {
+  "/events": () => import("../pages/Events"),
+  "/wishing": () => import("../pages/Wishing"),
+  "/celebrations": () => import("../pages/Celebrations"),
+  "/contact": () => import("../pages/ContactUs"),
+  "/about": () => import("../pages/AboutUs"),
+  "/settings": () => import("../pages/Settings"),
+  "/privacy": () => import("../pages/PrivacySecurity"),
+};
+const prefetchedRoutes = new Set();
+
+function prefetchRoute(to) {
+  if (prefetchedRoutes.has(to)) return;
+  const loader = ROUTE_PREFETCHERS[to];
+  if (loader) {
+    prefetchedRoutes.add(to);
+    loader().catch(() => {
+      prefetchedRoutes.delete(to);
+    });
+  }
+}
+
 function clampWidth(width) {
   const viewportMax =
     typeof window !== "undefined"
@@ -92,15 +115,26 @@ export default function Layout() {
 
   // Automatically clamp sidebar width on tablet/window resize so content never gets too narrow
   useEffect(() => {
+    let rafId = null;
     const handleResize = () => {
-      setSidebarWidth((prev) => clampWidth(prev));
-      if (window.innerWidth >= 768) {
-        setDrawerOpen(false);
-      }
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        setSidebarWidth((prev) => clampWidth(prev));
+        if (window.innerWidth >= 768) {
+          setDrawerOpen(false);
+        }
+      });
     };
-    window.addEventListener("resize", handleResize);
-    handleResize();
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
+    setSidebarWidth((prev) => clampWidth(prev));
+    if (window.innerWidth >= 768) {
+      setDrawerOpen(false);
+    }
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Reset right panel scroll position to top when switching navigation pages
@@ -278,6 +312,8 @@ export default function Layout() {
                 end={end}
                 title={collapsed ? label : undefined}
                 aria-label={label}
+                onMouseEnter={() => prefetchRoute(to)}
+                onFocus={() => prefetchRoute(to)}
                 onClick={() => trackEvent("navigation_clicked", { nav_target: to })}
                 className={({ isActive }) =>
                   `dash-nav-link ${isActive ? "active" : ""}`
@@ -433,6 +469,8 @@ export default function Layout() {
                 key={to}
                 to={to}
                 end={end}
+                onMouseEnter={() => prefetchRoute(to)}
+                onFocus={() => prefetchRoute(to)}
                 onClick={() => {
                   trackEvent("navigation_clicked", { nav_target: to });
                   setDrawerOpen(false);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { FaGift, FaGlobe, FaHome, FaRedo, FaStar } from "react-icons/fa";
 import {
@@ -30,8 +30,9 @@ import {
   translateCategory,
 } from "../data/translations";
 import FestivalParticles from "../components/FestivalParticles";
-import FullScreenGreeting from "../components/FullScreenGreeting";
 import ScrollReveal from "../components/ScrollReveal";
+
+const FullScreenGreeting = lazy(() => import("../components/FullScreenGreeting"));
 
 function Wishing() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -130,16 +131,20 @@ function Wishing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // Preload public/audio.mpeg on mount without auto-playing.
-  // Music starts strictly when the user clicks the curtain-opening CTA.
+  // Do NOT eagerly download audio.mpeg on mount — keep initial Wishing page fast.
+  // Music loads and unlocks on the user's surprise CTA click, and stops on unmount.
+  // Prefetch FullScreenGreeting chunk during idle time so clicking Update feels instant.
   // Defer unmount stop by 0ms so React StrictMode dev double-mount never kills playback.
   useEffect(() => {
     if (stopTimerRef.current) {
       window.clearTimeout(stopTimerRef.current);
       stopTimerRef.current = null;
     }
-    festivalAudio.ensureInstance();
+    const prefetchTimer = window.setTimeout(() => {
+      import("../components/FullScreenGreeting").catch(() => {});
+    }, 300);
     return () => {
+      window.clearTimeout(prefetchTimer);
       stopTimerRef.current = window.setTimeout(() => {
         festivalAudio.stop();
       }, 0);
@@ -299,15 +304,17 @@ function Wishing() {
 
   if (fullScreenOpen) {
     return (
-      <FullScreenGreeting
-        isOpen
-        showCloseButton={false}
-        onCreateAnother={handleCreateAnother}
-        festivalKey={activeFestivalKey}
-        senderName={senderName.trim()}
-        customMessage={hasCustomEdit ? customMessage : ""}
-        language={language}
-      />
+      <Suspense fallback={null}>
+        <FullScreenGreeting
+          isOpen
+          showCloseButton={false}
+          onCreateAnother={handleCreateAnother}
+          festivalKey={activeFestivalKey}
+          senderName={senderName.trim()}
+          customMessage={hasCustomEdit ? customMessage : ""}
+          language={language}
+        />
+      </Suspense>
     );
   }
 

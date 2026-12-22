@@ -121,6 +121,9 @@ test("executes exact strict sequence without skipping or overlapping any stage",
   advanceTimersStep(960);
   expect(dialog).toHaveAttribute("data-stage", GREETING_STAGES.COUNTDOWN_3_2_1);
   expect(screen.getByText("3")).toBeInTheDocument();
+  expect(dialog.querySelector(".fs-countdown-backdrop")).toBeInTheDocument();
+  expect(dialog.querySelectorAll(".fs-countdown-spark")).toHaveLength(8);
+  expect(dialog.querySelectorAll(".fs-countdown-dot")).toHaveLength(3);
   expect(dialog.querySelector(".fs-curtain-stage")).not.toBeInTheDocument();
   expect(startSpy).not.toHaveBeenCalled();
 

@@ -126,12 +126,14 @@ export default function ContactSection({
 }) {
   const { t } = usePreferences();
   const [formValues, setFormValues] = useState(INITIAL_FORM_VALUES);
+  const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [copyState, setCopyState] = useState("idle");
   const [openFaq, setOpenFaq] = useState(0);
   const submittingRef = useRef(false);
+  const lastSubmitTsRef = useRef(0);
   const copyTimerRef = useRef(null);
   const formStartedRef = useRef(false);
 
@@ -175,19 +177,25 @@ export default function ContactSection({
 
     if (!trimmedName) {
       next.form_name = t("errFullName");
+    } else if (trimmedName.length > 100) {
+      next.form_name = "Name must be 100 characters or fewer.";
     }
     if (!trimmedEmail) {
       next.from_email = t("errEmailRequired");
-    } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
+    } else if (!EMAIL_PATTERN.test(trimmedEmail) || trimmedEmail.length > 120) {
       next.from_email = t("errEmailInvalid");
     }
     if (!trimmedSubject) {
       next.subject = t("errSubject");
+    } else if (trimmedSubject.length > 150) {
+      next.subject = "Subject must be 150 characters or fewer.";
     }
     if (!trimmedMessage) {
       next.message = "Please enter your message.";
     } else if (trimmedMessage.length < 10) {
       next.message = t("errMessageMin");
+    } else if (trimmedMessage.length > 2000) {
+      next.message = "Message must be 2000 characters or fewer.";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -196,6 +204,30 @@ export default function ContactSection({
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (submittingRef.current) return;
+
+    // Silent honeypot trap for automated spam bots
+    if (honeypot.trim()) {
+      setStatus({
+        type: "success",
+        text: t("contactSuccess"),
+        showEmailFallback: false,
+      });
+      setFormValues(INITIAL_FORM_VALUES);
+      setHoneypot("");
+      return;
+    }
+
+    // Client-side cooldown (15s) to prevent accidental double-sends & quota abuse.
+    // Note: Server-side rate limiting must still be enforced in EmailJS / hosting.
+    const now = Date.now();
+    if (lastSubmitTsRef.current && now - lastSubmitTsRef.current < 15000) {
+      setStatus({
+        type: "error",
+        text: "Please wait a few seconds before sending another message.",
+        showEmailFallback: false,
+      });
+      return;
+    }
 
     setStatus(null);
     if (!validate()) return;
@@ -257,6 +289,7 @@ export default function ContactSection({
       }
 
       trackEvent("contact_form_success");
+      lastSubmitTsRef.current = Date.now();
       formStartedRef.current = false;
       setStatus({
         type: "success",
@@ -428,6 +461,28 @@ export default function ContactSection({
                 aria-busy={submitting}
                 noValidate
               >
+                {/* Invisible honeypot field to filter basic bots without impacting real users */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "-10000px",
+                    width: "1px",
+                    height: "1px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <label htmlFor={`${id}-website`}>Website</label>
+                  <input
+                    id={`${id}-website`}
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
                 {status && (
                   <div
                     className={`alert-inline ${

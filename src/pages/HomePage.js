@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaArrowRight,
@@ -41,6 +41,123 @@ function localizeCountdown(occ, t) {
   if (occ.countdown === "TBA") return t("tba");
   return t("passed");
 }
+
+const UpcomingMiniCard = memo(function UpcomingMiniCard({
+  item,
+  language,
+  locale,
+  timeZone,
+  dateTbaLabel,
+  countdownText,
+}) {
+  return (
+    <Link
+      to={buildWishingUrl(item.name, language)}
+      className="sg-upcoming-mini-card"
+    >
+      <img
+        src={item.image || "/logo.png"}
+        alt={item.name}
+        className="sg-upcoming-mini-img"
+        loading="lazy"
+        decoding="async"
+        width="120"
+        height="80"
+        onError={(e) => {
+          e.currentTarget.onerror = null;
+          e.currentTarget.src = "/logo.png";
+        }}
+      />
+      <div className="sg-upcoming-mini-body">
+        <h3 className="sg-upcoming-mini-title">
+          {getLocalizedFestivalName(item, language)}
+        </h3>
+        <p className="sg-upcoming-mini-meta">
+          {item.occurrence.date
+            ? formatFestivalDate(
+                item.occurrence.date,
+                locale,
+                item.occurrence.timeZone || timeZone
+              )
+            : dateTbaLabel}
+        </p>
+        <span className="sg-upcoming-mini-badge">
+          {countdownText}
+          {item.occurrence.isProvisional ? " *" : ""}
+        </span>
+      </div>
+    </Link>
+  );
+});
+
+const HomeFestivalCard = memo(function HomeFestivalCard({
+  card,
+  language,
+  categoryLabel,
+  createGreetingLabel,
+  countdownText,
+  onOpen,
+  index,
+}) {
+  const cardTitle = getLocalizedFestivalName(card, language);
+  const wishingUrl = buildWishingUrl(card.name, language);
+
+  return (
+    <ScrollReveal delay={(index % 4) * 35}>
+      <article
+        className="festival-card"
+        style={{ cursor: "pointer" }}
+        onClick={() => onOpen(wishingUrl)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen(wishingUrl);
+          }
+        }}
+        role="link"
+        tabIndex={0}
+        aria-label={`${createGreetingLabel} - ${card.name}`}
+      >
+        <div className="festival-card-media">
+          <img
+            src={card.image}
+            alt={card.name}
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="500"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/logo.png";
+            }}
+          />
+          <span className="card-pill">{categoryLabel}</span>
+        </div>
+        <div className="festival-card-body">
+          <h3 className="festival-card-title">
+            {language === "hi"
+              ? `${card.nameHi} · ${card.name}`
+              : cardTitle === card.name
+              ? `${card.name} · ${card.nameHi}`
+              : cardTitle}
+          </h3>
+          <p className="festival-card-desc">{card.description}</p>
+          <div className="festival-card-footer">
+            <span className="festival-card-month">{countdownText}</span>
+            <Link
+              to={wishingUrl}
+              onClick={(e) => e.stopPropagation()}
+              className="event-create-btn"
+            >
+              <span>{createGreetingLabel}</span>
+              <FaArrowRight aria-hidden="true" size={11} />
+            </Link>
+          </div>
+        </div>
+      </article>
+    </ScrollReveal>
+  );
+});
 
 function HomePage() {
   const navigate = useNavigate();
@@ -119,6 +236,13 @@ function HomePage() {
   const handleCountdownExpire = useCallback(() => {
     setRolloverSeed((n) => n + 1);
   }, []);
+
+  const handleOpenCard = useCallback(
+    (url) => {
+      navigate(url);
+    },
+    [navigate]
+  );
 
   return (
     <div>
@@ -276,40 +400,15 @@ function HomePage() {
               </div>
               <div className="sg-upcoming-strip">
                 {upcomingStrip.map((item) => (
-                  <Link
+                  <UpcomingMiniCard
                     key={item.id}
-                    to={buildWishingUrl(item.name, language)}
-                    className="sg-upcoming-mini-card"
-                  >
-                    <img
-                      src={item.image || "/logo.png"}
-                      alt={item.name}
-                      className="sg-upcoming-mini-img"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = "/logo.png";
-                      }}
-                    />
-                    <div className="sg-upcoming-mini-body">
-                      <h3 className="sg-upcoming-mini-title">
-                        {getLocalizedFestivalName(item, language)}
-                      </h3>
-                      <p className="sg-upcoming-mini-meta">
-                        {item.occurrence.date
-                          ? formatFestivalDate(
-                              item.occurrence.date,
-                              languageMeta.locale,
-                              item.occurrence.timeZone || countryMeta.timezone
-                            )
-                          : t("dateTba")}
-                      </p>
-                      <span className="sg-upcoming-mini-badge">
-                        {localizeCountdown(item.occurrence, t)}
-                        {item.occurrence.isProvisional ? " *" : ""}
-                      </span>
-                    </div>
-                  </Link>
+                    item={item}
+                    language={language}
+                    locale={languageMeta.locale}
+                    timeZone={countryMeta.timezone}
+                    dateTbaLabel={t("dateTba")}
+                    countdownText={localizeCountdown(item.occurrence, t)}
+                  />
                 ))}
               </div>
             </div>
@@ -372,70 +471,18 @@ function HomePage() {
           </div>
 
           <div className="cards-grid">
-            {previewCards.map((card, index) => {
-              const cardTitle = getLocalizedFestivalName(card, language);
-              return (
-                <ScrollReveal key={card.id} delay={(index % 4) * 35}>
-                  <article
-                    className="festival-card"
-                    style={{ cursor: "pointer" }}
-                    onClick={() =>
-                      navigate(buildWishingUrl(card.name, language))
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        navigate(buildWishingUrl(card.name, language));
-                      }
-                    }}
-                    role="link"
-                    tabIndex={0}
-                    aria-label={`${t("createGreeting")} - ${card.name}`}
-                  >
-                    <div className="festival-card-media">
-                      <img
-                        src={card.image}
-                        alt={card.name}
-                        loading="lazy"
-                        decoding="async"
-                        width="800"
-                        height="500"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = "/logo.png";
-                        }}
-                      />
-                      <span className="card-pill">
-                        {translateCategory(language, card.category)}
-                      </span>
-                    </div>
-                    <div className="festival-card-body">
-                      <h3 className="festival-card-title">
-                        {language === "hi"
-                          ? `${card.nameHi} · ${card.name}`
-                          : cardTitle === card.name
-                          ? `${card.name} · ${card.nameHi}`
-                          : cardTitle}
-                      </h3>
-                      <p className="festival-card-desc">{card.description}</p>
-                      <div className="festival-card-footer">
-                        <span className="festival-card-month">
-                          {localizeCountdown(card.occurrence, t)}
-                        </span>
-                        <Link
-                          to={buildWishingUrl(card.name, language)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="event-create-btn"
-                        >
-                          <span>{t("createGreeting")}</span>
-                          <FaArrowRight aria-hidden="true" size={11} />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </ScrollReveal>
-              );
-            })}
+            {previewCards.map((card, index) => (
+              <HomeFestivalCard
+                key={card.id}
+                card={card}
+                index={index}
+                language={language}
+                categoryLabel={translateCategory(language, card.category)}
+                createGreetingLabel={t("createGreeting")}
+                countdownText={localizeCountdown(card.occurrence, t)}
+                onOpen={handleOpenCard}
+              />
+            ))}
           </div>
 
           <div style={{ textAlign: "center", marginTop: "2.25rem" }}>

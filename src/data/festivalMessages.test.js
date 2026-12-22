@@ -166,3 +166,41 @@ test("start({ fromStart: true }) resets currentTime to 0 and calls play once", a
   festivalAudio.stop();
   festivalAudio.audio = null;
 });
+
+test("pauses on window blur preserving currentTime and resumes on focus only if user enabled", () => {
+  const mockAudio = {
+    paused: false,
+    ended: false,
+    currentTime: 18.7,
+    pause: jest.fn(function () {
+      this.paused = true;
+    }),
+    play: jest.fn(function () {
+      this.paused = false;
+      return Promise.resolve();
+    }),
+  };
+
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+  festivalAudio.audio = mockAudio;
+  festivalAudio.userEnabled = true;
+  festivalAudio.shouldPlay = true;
+  festivalAudio.pausedByVisibility = false;
+
+  festivalAudio.handleWindowBlur();
+  expect(mockAudio.pause).toHaveBeenCalledTimes(1);
+  expect(mockAudio.currentTime).toBe(18.7);
+  expect(festivalAudio.getState().pausedByInactivity).toBe(true);
+
+  festivalAudio.handleWindowFocus();
+  expect(mockAudio.play).toHaveBeenCalledTimes(1);
+  expect(mockAudio.currentTime).toBe(18.7);
+
+  // If user never enabled music, focus MUST NOT auto-start playback
+  festivalAudio.stop();
+  mockAudio.play.mockClear();
+  festivalAudio.handleWindowFocus();
+  expect(mockAudio.play).not.toHaveBeenCalled();
+
+  festivalAudio.audio = null;
+});

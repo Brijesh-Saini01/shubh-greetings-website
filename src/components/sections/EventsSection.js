@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaArrowRight,
@@ -41,6 +41,110 @@ function localizeCountdown(occ, t) {
   return t("passed");
 }
 
+const EventCard = memo(function EventCard({
+  event,
+  index,
+  language,
+  dateDisplay,
+  categoryLabel,
+  createGreetingLabel,
+  countdownText,
+  provisionalNote,
+  dateNotePrefix,
+  onOpen,
+}) {
+  const eventTitle = getLocalizedFestivalName(event, language);
+  const targetUrl = buildCreateEventUrl(event.name, language);
+
+  return (
+    <ScrollReveal delay={(index % 3) * 35}>
+      <article
+        className="festival-card"
+        style={{ cursor: "pointer" }}
+        onClick={() => onOpen(targetUrl)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen(targetUrl);
+          }
+        }}
+        role="link"
+        tabIndex={0}
+        aria-label={`${createGreetingLabel} - ${event.name}`}
+      >
+        <div className="festival-card-media">
+          <img
+            src={event.image || "/logo.png"}
+            alt={event.name}
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="500"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/logo.png";
+            }}
+          />
+          <span className="card-pill">{categoryLabel}</span>
+        </div>
+        <div className="festival-card-body">
+          <div className="event-date-row">
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+            >
+              <FaCalendarAlt aria-hidden="true" />
+              {dateDisplay}
+            </span>
+            <span
+              className="countdown-pill"
+              title={event.occurrence.isProvisional ? provisionalNote : undefined}
+            >
+              {countdownText}
+              {event.occurrence.isProvisional ? " *" : ""}
+            </span>
+          </div>
+          <h3 className="festival-card-title">
+            {language === "hi"
+              ? `${event.nameHi} · ${event.name}`
+              : eventTitle === event.name
+              ? `${event.name} · ${event.nameHi}`
+              : eventTitle}
+          </h3>
+          <p className="festival-card-desc">{event.description}</p>
+          {event.occurrence.isProvisional && event.occurrence.note && (
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.74rem",
+                color: "var(--text-muted)",
+                fontStyle: "italic",
+              }}
+            >
+              {dateNotePrefix} {event.occurrence.note}
+            </p>
+          )}
+          <div className="festival-card-footer">
+            <span className="festival-card-month">{event.region}</span>
+            <Link
+              to={targetUrl}
+              onClick={(e) => e.stopPropagation()}
+              className="event-create-btn"
+              aria-label={`${createGreetingLabel} - ${event.name}`}
+            >
+              <span>{createGreetingLabel}</span>
+              <FaArrowRight aria-hidden="true" size={11} />
+            </Link>
+          </div>
+        </div>
+      </article>
+    </ScrollReveal>
+  );
+});
+
 export default function EventsSection({
   id = "events",
   embedded = false,
@@ -49,10 +153,19 @@ export default function EventsSection({
   const navigate = useNavigate();
   const { language, languageMeta, country, countryMeta, t } = usePreferences();
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedCategory, setSelectedCategory] = useState("All Events");
   const [regionFilter, setRegionFilter] = useState("");
+  const deferredRegionFilter = useDeferredValue(regionFilter);
   const [yearFilter, setYearFilter] = useState("");
   const [showAllCountries, setShowAllCountries] = useState(false);
+
+  const handleOpenCard = useCallback(
+    (url) => {
+      navigate(url);
+    },
+    [navigate]
+  );
 
   const localizedCountry = getLocalizedCountryName(countryMeta, language);
 
@@ -86,11 +199,11 @@ export default function EventsSection({
   const filteredEvents = useMemo(() => {
     let list = searchAndFilterEvents(
       scopedEvents,
-      searchQuery,
+      deferredSearchQuery,
       selectedCategory
     );
-    if (regionFilter.trim()) {
-      const rq = regionFilter.trim().toLowerCase();
+    if (deferredRegionFilter.trim()) {
+      const rq = deferredRegionFilter.trim().toLowerCase();
       list = list.filter((item) =>
         String(item.region || "").toLowerCase().includes(rq)
       );
@@ -104,7 +217,7 @@ export default function EventsSection({
       );
     }
     return list;
-  }, [scopedEvents, searchQuery, selectedCategory, regionFilter, yearFilter]);
+  }, [scopedEvents, deferredSearchQuery, selectedCategory, deferredRegionFilter, yearFilter]);
 
   const handleReset = () => {
     setSearchQuery("");
@@ -266,7 +379,6 @@ export default function EventsSection({
         ) : (
           <div className="events-grid">
             {filteredEvents.map((event, index) => {
-              const eventTitle = getLocalizedFestivalName(event, language);
               const dateDisplay = event.isAnytime
                 ? t("celebrateAnyDay")
                 : event.occurrence.date
@@ -278,102 +390,19 @@ export default function EventsSection({
                 : t("dateTba");
 
               return (
-                <ScrollReveal key={event.id} delay={(index % 3) * 35}>
-                  <article
-                    className="festival-card"
-                    style={{ cursor: "pointer" }}
-                    onClick={() =>
-                      navigate(buildCreateEventUrl(event.name, language))
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        navigate(buildCreateEventUrl(event.name, language));
-                      }
-                    }}
-                    role="link"
-                    tabIndex={0}
-                    aria-label={`${t("createGreeting")} - ${event.name}`}
-                  >
-                    <div className="festival-card-media">
-                      <img
-                        src={event.image || "/logo.png"}
-                        alt={event.name}
-                        loading="lazy"
-                        decoding="async"
-                        width="800"
-                        height="500"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = "/logo.png";
-                        }}
-                      />
-                      <span className="card-pill">
-                        {translateCategory(language, event.category)}
-                      </span>
-                    </div>
-                    <div className="festival-card-body">
-                      <div className="event-date-row">
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.35rem",
-                          }}
-                        >
-                          <FaCalendarAlt aria-hidden="true" />
-                          {dateDisplay}
-                        </span>
-                        <span
-                          className="countdown-pill"
-                          title={
-                            event.occurrence.isProvisional
-                              ? event.occurrence.note || t("provisional")
-                              : undefined
-                          }
-                        >
-                          {localizeCountdown(event.occurrence, t)}
-                          {event.occurrence.isProvisional ? " *" : ""}
-                        </span>
-                      </div>
-                      <h3 className="festival-card-title">
-                        {language === "hi"
-                          ? `${event.nameHi} · ${event.name}`
-                          : eventTitle === event.name
-                          ? `${event.name} · ${event.nameHi}`
-                          : eventTitle}
-                      </h3>
-                      <p className="festival-card-desc">{event.description}</p>
-                      {event.occurrence.isProvisional &&
-                        event.occurrence.note && (
-                          <p
-                            style={{
-                              margin: 0,
-                              fontSize: "0.74rem",
-                              color: "var(--text-muted)",
-                              fontStyle: "italic",
-                            }}
-                          >
-                            {t("dateNotePrefix")} {event.occurrence.note}
-                          </p>
-                        )}
-                      <div className="festival-card-footer">
-                        <span className="festival-card-month">
-                          {event.region}
-                        </span>
-                        <Link
-                          to={buildCreateEventUrl(event.name, language)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="event-create-btn"
-                          aria-label={`${t("createGreeting")} - ${event.name}`}
-                        >
-                          <span>{t("createGreeting")}</span>
-                          <FaArrowRight aria-hidden="true" size={11} />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </ScrollReveal>
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  index={index}
+                  language={language}
+                  dateDisplay={dateDisplay}
+                  categoryLabel={translateCategory(language, event.category)}
+                  createGreetingLabel={t("createGreeting")}
+                  countdownText={localizeCountdown(event.occurrence, t)}
+                  provisionalNote={event.occurrence.note || t("provisional")}
+                  dateNotePrefix={t("dateNotePrefix")}
+                  onOpen={handleOpenCard}
+                />
               );
             })}
           </div>

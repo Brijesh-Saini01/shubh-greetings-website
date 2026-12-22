@@ -19,6 +19,31 @@ import { trackEvent } from "../utils/analytics";
 
 const PreferencesContext = createContext(null);
 
+// On-demand Google Font loader for secondary Indic scripts so English/Hindi users
+// don't download 7 extra webfont stylesheets on initial page load.
+const INDIC_FONT_FAMILIES = {
+  gu: "Noto+Sans+Gujarati:wght@400;600;700",
+  pa: "Noto+Sans+Gurmukhi:wght@400;600;700",
+  bn: "Noto+Sans+Bengali:wght@400;600;700",
+  ta: "Noto+Sans+Tamil:wght@400;600;700",
+  te: "Noto+Sans+Telugu:wght@400;600;700",
+  kn: "Noto+Sans+Kannada:wght@400;600;700",
+  ml: "Noto+Sans+Malayalam:wght@400;600;700",
+};
+
+function ensureScriptFontLoaded(langCode) {
+  if (typeof document === "undefined") return;
+  const family = INDIC_FONT_FAMILIES[langCode];
+  if (!family) return;
+  const id = `sg-font-${langCode}`;
+  if (document.getElementById(id)) return;
+  const link = document.createElement("link");
+  link.id = id;
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${family}&display=swap`;
+  document.head.appendChild(link);
+}
+
 function readStoredPreferences(suggestions) {
   const defaultState = {
     language: "en",
@@ -85,10 +110,11 @@ export function PreferencesProvider({ children }) {
   const countryMeta = useMemo(() => getCountryMeta(country), [country]);
   const showWelcomeModal = !prefs.hasCompletedOnboarding || modalForcedOpen;
 
-  // Keep <html lang="..."> synced for accessibility & Indic script rendering
+  // Keep <html lang="..."> synced for accessibility & lazy-load Indic script fonts on demand
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("lang", language);
+      ensureScriptFontLoaded(language);
     }
   }, [language]);
 

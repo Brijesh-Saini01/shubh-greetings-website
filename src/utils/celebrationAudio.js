@@ -29,7 +29,113 @@ class CelebrationAudioEngine {
     this.ctx = null;
     this.loopTimer = null;
     this.activeTrack = null;
+    this.userEnabled = false;
     this.isPlaying = false;
+    this.pausedByInactivity = false;
+    this.pageActive =
+      typeof document !== "undefined" ? !document.hidden : true;
+    this.listenersAttached = false;
+    this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+    this.handleWindowBlur = this.handleWindowBlur.bind(this);
+    this.handleWindowFocus = this.handleWindowFocus.bind(this);
+    this.handlePageHide = this.handlePageHide.bind(this);
+  }
+
+  getState() {
+    return {
+      userEnabled: this.userEnabled,
+      isPlaying: this.isPlaying,
+      pageActive: this.pageActive,
+      pausedByInactivity: this.pausedByInactivity,
+      activeTrack: this.activeTrack,
+    };
+  }
+
+  attachLifecycleListeners() {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    if (this.listenersAttached) return;
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    window.addEventListener("blur", this.handleWindowBlur);
+    window.addEventListener("focus", this.handleWindowFocus);
+    window.addEventListener("pagehide", this.handlePageHide);
+    this.listenersAttached = true;
+  }
+
+  pauseForInactivity() {
+    this.pageActive = false;
+    if (!this.userEnabled || !this.activeTrack || this.activeTrack === "soft-none") {
+      return;
+    }
+    if (this.activeTrack === "festive-melody") {
+      // festivalAudio handles its own smart pause preserving currentTime
+      this.pausedByInactivity = true;
+      this.isPlaying = false;
+      return;
+    }
+    if (this.isPlaying && this.ctx && this.ctx.state === "running") {
+      this.pausedByInactivity = true;
+      this.isPlaying = false;
+      if (this.loopTimer) {
+        window.clearTimeout(this.loopTimer);
+        this.loopTimer = null;
+      }
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  resumeIfActive() {
+    const isHidden = typeof document !== "undefined" && document.hidden;
+    if (isHidden) {
+      this.pageActive = false;
+      return;
+    }
+    this.pageActive = true;
+    if (!this.userEnabled || !this.pausedByInactivity || !this.activeTrack) {
+      return;
+    }
+    this.pausedByInactivity = false;
+    if (this.activeTrack === "festive-melody") {
+      this.isPlaying = true;
+      festivalAudio.resumeIfActive();
+      return;
+    }
+    if (this.ctx) {
+      this.isPlaying = true;
+      this.ctx
+        .resume()
+        .then(() => {
+          if (this.isPlaying && this.activeTrack && !this.loopTimer) {
+            this.playSequence(this.activeTrack);
+          }
+        })
+        .catch(() => {
+          this.isPlaying = false;
+        });
+    }
+  }
+
+  handleVisibilityChange() {
+    if (document.hidden) {
+      this.pauseForInactivity();
+      return;
+    }
+    this.resumeIfActive();
+  }
+
+  handleWindowBlur() {
+    this.pauseForInactivity();
+  }
+
+  handleWindowFocus() {
+    this.resumeIfActive();
+  }
+
+  handlePageHide(event) {
+    if (event && event.persisted) {
+      this.pauseForInactivity();
+    } else {
+      this.stop();
+    }
   }
 
   getContext() {
@@ -80,15 +186,43 @@ class CelebrationAudioEngine {
     }, Math.ceil((totalSec + 0.3) * 1000));
   }
 
-  start(trackId) {
-    this.stop();
-    if (!trackId || trackId === "soft-none") return;
+  start(trackId, { fromStart = true } = {}) {
+    if (!trackId || trackId === "soft-none") {
+      this.stop();
+      return;
+    }
+    this.attachLifecycleListeners();
+
+    // Prevent restarting from 0 if the exact same track is already playing
+    if (!fromStart && this.activeTrack === trackId && this.isPlaying) {
+      return;
+    }
+
+    const isSameTrack = this.activeTrack === trackId;
+    if (!isSameTrack) {
+      this.stop();
+    }
 
     this.activeTrack = trackId;
+    this.userEnabled = true;
+    this.pausedByInactivity = false;
+
+    const isHidden = typeof document !== "undefined" && document.hidden;
+    if (isHidden) {
+      this.pageActive = false;
+      this.pausedByInactivity = true;
+      this.isPlaying = false;
+      if (trackId === "festive-melody") {
+        festivalAudio.start({ fromStart });
+      }
+      return;
+    }
+
+    this.pageActive = true;
     this.isPlaying = true;
 
     if (trackId === "festive-melody") {
-      festivalAudio.start({ fromStart: true });
+      festivalAudio.start({ fromStart });
       return;
     }
 
@@ -99,8 +233,25 @@ class CelebrationAudioEngine {
     }
   }
 
-  stop() {
+  pause() {
+    this.userEnabled = false;
     this.isPlaying = false;
+    this.pausedByInactivity = false;
+    if (this.loopTimer) {
+      window.clearTimeout(this.loopTimer);
+      this.loopTimer = null;
+    }
+    if (this.activeTrack === "festive-melody") {
+      festivalAudio.pause();
+    } else if (this.ctx && this.ctx.state === "running") {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  stop() {
+    this.userEnabled = false;
+    this.isPlaying = false;
+    this.pausedByInactivity = false;
     this.activeTrack = null;
     if (this.loopTimer) {
       window.clearTimeout(this.loopTimer);

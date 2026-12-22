@@ -91,8 +91,10 @@ export async function deleteAssetsByPrefix(prefix) {
   }
 }
 
+const SAFE_RASTER_DATA_URL = /^data:image\/(jpeg|jpg|png|webp);base64,/i;
+
 // Offloads heavy inline Data URLs from a design record into IndexedDB, returning
-// a compact localStorage-safe clone.
+// a compact localStorage-safe clone. Strictly rejects non-raster data URLs (e.g., SVG/HTML).
 export async function offloadDesignImagesToIdb(record) {
   if (!record || !isIdbAvailable()) return record;
   const recordId = record.id || `tmp-${Date.now()}`;
@@ -103,14 +105,14 @@ export async function offloadDesignImagesToIdb(record) {
       : [],
   };
 
-  if (clone.customBgImage && clone.customBgImage.startsWith("data:image/")) {
+  if (clone.customBgImage && SAFE_RASTER_DATA_URL.test(clone.customBgImage)) {
     const ref = await putAsset(`${recordId}-bg`, clone.customBgImage);
     if (ref) clone.customBgImage = ref;
   }
 
   for (let i = 0; i < clone.elements.length; i += 1) {
     const el = clone.elements[i];
-    if (el.type === "photo" && el.src && el.src.startsWith("data:image/")) {
+    if (el.type === "photo" && el.src && SAFE_RASTER_DATA_URL.test(el.src)) {
       const ref = await putAsset(`${recordId}-photo-${el.id}`, el.src);
       if (ref) clone.elements[i] = { ...el, src: ref };
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { memo, useEffect, useRef } from "react";
 
 const PALETTES = {
   sparkles: ["#fde047", "#fbbf24", "#ffffff", "#f59e0b"],
@@ -11,7 +11,7 @@ const PALETTES = {
   kites: ["#f97316", "#ec4899", "#facc15", "#38bdf8", "#22c55e"],
 };
 
-export default function FestivalParticles({ effect = "sparkles", active = true }) {
+function FestivalParticles({ effect = "sparkles", active = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -37,7 +37,8 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
     };
     resize();
 
-    const count = effect === "snow" ? 55 : effect === "kites" ? 18 : 44;
+    const baseCount = effect === "snow" ? 48 : effect === "kites" ? 16 : 36;
+    const count = canvas.width < 600 ? Math.max(12, Math.round(baseCount * 0.6)) : baseCount;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
@@ -60,9 +61,19 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
       color: palette[Math.floor(Math.random() * palette.length)],
     }));
 
-    let rafId;
+    let rafId = null;
+    let resizeRaf = null;
+    let running = !document.hidden;
+
     const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!running) {
+        rafId = null;
+        return;
+      }
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
@@ -70,17 +81,16 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
         p.y += p.speedY;
         p.x += p.speedX + Math.sin(p.phase) * 0.55;
 
-        if (p.y > canvas.height + 16) {
+        if (p.y > h + 16) {
           p.y = -12;
-          p.x = Math.random() * canvas.width;
+          p.x = Math.random() * w;
         } else if (p.y < -16) {
-          p.y = canvas.height + 12;
-          p.x = Math.random() * canvas.width;
+          p.y = h + 12;
+          p.x = Math.random() * w;
         }
-        if (p.x > canvas.width + 16) p.x = -12;
-        if (p.x < -16) p.x = canvas.width + 12;
+        if (p.x > w + 16) p.x = -12;
+        if (p.x < -16) p.x = w + 12;
 
-        ctx.save();
         ctx.globalAlpha =
           effect === "sparkles" || effect === "crescent"
             ? 0.45 + Math.sin(p.phase * 2) * 0.4
@@ -88,17 +98,19 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
         ctx.fillStyle = p.color;
 
         if (effect === "snow" || effect === "colors" || effect === "peacock") {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
         } else if (effect === "petals") {
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.phase);
+          const cos = Math.cos(p.phase);
+          const sin = Math.sin(p.phase);
+          ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.7, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (effect === "sparkles" || effect === "crescent") {
-          ctx.translate(p.x, p.y);
+          ctx.setTransform(1, 0, 0, 1, p.x, p.y);
           const s = p.size;
           ctx.beginPath();
           ctx.moveTo(0, -s * 1.4);
@@ -112,10 +124,11 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
           ctx.closePath();
           ctx.fill();
         } else if (effect === "kites") {
-          ctx.translate(p.x, p.y);
-          ctx.rotate(Math.sin(p.phase) * 0.22 + 0.15);
+          const angle = Math.sin(p.phase) * 0.22 + 0.15;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
           const s = p.size;
-          // Diamond kite body
           ctx.beginPath();
           ctx.moveTo(0, -s);
           ctx.lineTo(s * 0.72, 0);
@@ -123,7 +136,6 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
           ctx.lineTo(-s * 0.72, 0);
           ctx.closePath();
           ctx.fill();
-          // Flowing tail
           ctx.strokeStyle = p.color;
           ctx.lineWidth = 1.4;
           ctx.beginPath();
@@ -136,21 +148,50 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
           );
           ctx.stroke();
         } else {
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.phase);
+          const cos = Math.cos(p.phase);
+          const sin = Math.sin(p.phase);
+          ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
           ctx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size);
         }
-        ctx.restore();
       }
 
       rafId = window.requestAnimationFrame(draw);
     };
 
-    draw();
-    window.addEventListener("resize", resize);
+    const handleVisibility = () => {
+      if (document.hidden) {
+        running = false;
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (!running) {
+        running = true;
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(draw);
+        }
+      }
+    };
+
+    const handleResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = null;
+        resize();
+      });
+    };
+
+    if (running) {
+      draw();
+    }
+    window.addEventListener("resize", handleResize, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      running = false;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (resizeRaf !== null) window.cancelAnimationFrame(resizeRaf);
+      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [effect, active]);
 
@@ -162,3 +203,5 @@ export default function FestivalParticles({ effect = "sparkles", active = true }
     />
   );
 }
+
+export default memo(FestivalParticles);

@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 
 jest.mock(
   "react-router-dom",
@@ -25,7 +25,7 @@ import {
   PHOTO_FRAME_OPTIONS,
   RELATIONSHIPS,
 } from "../data/celebrationsConfig";
-import { validateUploadedImageFile } from "../utils/celebrationImage";
+import { validateUploadedImageFile, verifyImageMagicBytes } from "../utils/celebrationImage";
 import { PreferencesProvider } from "../context/PreferencesContext";
 import PhotoCropModal from "../components/PhotoCropModal";
 import Celebrations from "./Celebrations";
@@ -36,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
@@ -80,6 +81,18 @@ test("validates uploaded photo formats and max size (8 MB)", () => {
   expect(validateUploadedImageFile({ name: "evil.svg", type: "image/png", size: 1000 }).valid).toBe(false);
   expect(validateUploadedImageFile({ name: "payload.html", type: "image/jpeg", size: 1000 }).valid).toBe(false);
   expect(validateUploadedImageFile({ name: "portrait.jpg", type: "image/jpeg", size: 1000 }).valid).toBe(true);
+});
+
+test("verifyImageMagicBytes accepts real JPEG/PNG headers and rejects spoofed HTML/text files", async () => {
+  const makeFakeFile = (bytes) => ({
+    slice: (start, end) => ({
+      arrayBuffer: async () => new Uint8Array(bytes.slice(start, end)).buffer,
+    }),
+  });
+  expect(await verifyImageMagicBytes(makeFakeFile([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))).toBe(true);
+  expect(await verifyImageMagicBytes(makeFakeFile([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
+  // Spoofed "<html>" renamed to .jpg with fake image/jpeg MIME
+  expect(await verifyImageMagicBytes(makeFakeFile([0x3c, 0x68, 0x74, 0x6d, 0x6c, 0x3e]))).toBe(false);
 });
 
 test("generates English and Hindi messages for every single one of the 16 occasions", () => {
@@ -172,12 +185,92 @@ test("Custom Wishes Creator dashboard renders 16 occasions, step progress, Deskt
   expect(screen.getByRole("button", { name: /Redo/i })).not.toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: /Redo/i }));
 
-  fireEvent.click(screen.getByRole("button", { name: /^Update$/i }));
+  jest.useFakeTimers();
+  fireEvent.click(screen.getByRole("button", { name: /^Create Wishing$/i }));
   const dialog = screen.getByRole("dialog");
-  expect(within(dialog).getByRole("button", { name: /Download PNG/i })).toBeInTheDocument();
-  expect(within(dialog).getByRole("button", { name: /Download JPG/i })).toBeInTheDocument();
+  expect(dialog).toHaveAttribute("data-stage", "CREATE_WISHING_CLICKED");
+
+  act(() => {
+    jest.advanceTimersByTime(150);
+  });
+  expect(dialog).toHaveAttribute("data-stage", "PREPARING_GREETING");
+
+  act(() => {
+    jest.advanceTimersByTime(280);
+  });
+  expect(dialog).toHaveAttribute("data-stage", "ANIMATED_TRANSITION");
+
+  act(() => {
+    jest.advanceTimersByTime(500);
+  });
+  expect(dialog).toHaveAttribute("data-stage", "FULL_SCREEN_GREETING_REVEAL");
+
+  act(() => {
+    jest.advanceTimersByTime(450);
+  });
+  expect(dialog).toHaveAttribute("data-stage", "FINAL_GREETING_VISIBLE");
+
+  // Completely distraction-free: NO Sound On/Off button, NO Replay button, NO Step 5 badge
+  expect(within(dialog).queryByRole("button", { name: /mute|sound|replay/i })).not.toBeInTheDocument();
+  expect(within(dialog).queryByText(/Step 5 of 5/i)).not.toBeInTheDocument();
+  expect(within(dialog).getByRole("button", { name: /Edit Greeting/i })).toBeInTheDocument();
+  expect(within(dialog).getByRole("button", { name: /PNG/i })).toBeInTheDocument();
+  expect(within(dialog).getByRole("button", { name: /JPG/i })).toBeInTheDocument();
+  const waLink = within(dialog).getByRole("link", { name: /WhatsApp/i });
+  expect(waLink.getAttribute("href")).toContain(encodeURIComponent("?c=u."));
+  expect(within(dialog).getByRole("link", { name: /Facebook/i })).toBeInTheDocument();
+  expect(within(dialog).getByRole("link", { name: /Telegram/i })).toBeInTheDocument();
   expect(within(dialog).getByRole("button", { name: /Instagram/i })).toBeInTheDocument();
+  expect(within(dialog).getByRole("button", { name: /Copy Link/i })).toBeInTheDocument();
   expect(within(dialog).queryByRole("timer")).not.toBeInTheDocument();
+
+  // Edit Greeting returns to editor with entered data 100% preserved
+  fireEvent.click(within(dialog).getByRole("button", { name: /Edit Greeting/i }));
+  jest.useRealTimers();
+  expect(screen.getByLabelText(/Sender Name/i).value).toBe("Rohan");
+  expect(screen.getByLabelText(/Recipient Name/i).value).toBe("Ananya");
+  expect(screen.getByLabelText(/Greeting Message/i).value).toBe("My handcrafted personal message!");
+});
+
+test("supports 5-step Back/Continue navigation and disables Create Wishing when required fields are missing", () => {
+  render(
+    <PreferencesProvider>
+      <Celebrations />
+    </PreferencesProvider>
+  );
+
+  // Step 1 -> Step 2 (Birthday)
+  fireEvent.click(screen.getByRole("button", { name: /Birthday Wishes/i }));
+  expect(screen.getByText(/Step 2 of 5/i)).toBeInTheDocument();
+
+  // Required fields missing -> Continue to Design & Create Wishing disabled
+  const createBtn = screen.getByRole("button", { name: /^Create Wishing$/i });
+  const continueBtn = screen.getByRole("button", { name: /Continue to Design/i });
+  expect(createBtn).toBeDisabled();
+  expect(continueBtn).toBeDisabled();
+
+  // Fill required fields -> buttons enable immediately
+  fireEvent.change(screen.getByLabelText(/Sender Name/i), { target: { value: "Kavya" } });
+  fireEvent.change(screen.getByLabelText(/Recipient Name/i), { target: { value: "Arjun" } });
+  expect(createBtn).not.toBeDisabled();
+  expect(continueBtn).not.toBeDisabled();
+
+  // Step 2 -> Step 3 -> Step 4 -> Back to Step 3 -> Step 2 (data preserved)
+  fireEvent.click(continueBtn);
+  expect(screen.getByText(/Step 3 of 5/i)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /Review & Finish/i }));
+  expect(screen.getByText(/Step 4 of 5/i)).toBeInTheDocument();
+  expect(screen.getByText("Kavya")).toBeInTheDocument();
+  expect(screen.getByText("Arjun")).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /Back to Design/i }));
+  expect(screen.getByText(/Step 3 of 5/i)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /Back to Details/i }));
+  expect(screen.getByText(/Step 2 of 5/i)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Sender Name/i).value).toBe("Kavya");
+  expect(screen.getByLabelText(/Recipient Name/i).value).toBe("Arjun");
 });
 
 test("saves, restores across remount, duplicates, edits, and deletes wishes in localStorage", () => {

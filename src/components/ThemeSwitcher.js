@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { FaCheck, FaDesktop, FaPalette } from "react-icons/fa";
 import { THEMES, useTheme } from "../context/ThemeContext";
 import { usePreferences } from "../context/PreferencesContext";
 
-export default function ThemeSwitcher() {
+function ThemeSwitcher() {
   const { t } = usePreferences();
   const {
     theme,
@@ -165,3 +165,5 @@ export default function ThemeSwitcher() {
     </div>
   );
 }
+
+export default memo(ThemeSwitcher);

@@ -1919,29 +1919,72 @@ export function festivalAppliesToCountry(festival, countryCode = "IN") {
 }
 
 // ---- Country-Aware & Asia/Kolkata Timezone Date Utilities ----
+// Cache Intl.DateTimeFormat instances to avoid recreating them ~70+ times per render.
+const _dateIsoFormatters = new Map();
+const _longDateFormatters = new Map();
+const _startOfDayFormatters = new Map();
 
-export function getTodayInTimezone(referenceDate = new Date(), timeZone = "Asia/Kolkata") {
-  try {
-    const formatter = new Intl.DateTimeFormat("en-CA", {
-      timeZone: timeZone || "Asia/Kolkata",
+function getDateIsoFormatter(timeZone) {
+  const tz = timeZone || "Asia/Kolkata";
+  let fmt = _dateIsoFormatters.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
     });
-    return formatter.format(referenceDate); // Returns YYYY-MM-DD
+    _dateIsoFormatters.set(tz, fmt);
+  }
+  return fmt;
+}
+
+function getLongDateFormatter(locale, timeZone) {
+  const loc = locale || "en-IN";
+  const tz = timeZone || "Asia/Kolkata";
+  const key = `${loc}|${tz}`;
+  let fmt = _longDateFormatters.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(loc, {
+      timeZone: tz,
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    _longDateFormatters.set(key, fmt);
+  }
+  return fmt;
+}
+
+function getStartOfDayFormatter(timeZone) {
+  const tz = timeZone || "UTC";
+  let fmt = _startOfDayFormatters.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    _startOfDayFormatters.set(tz, fmt);
+  }
+  return fmt;
+}
+
+export function getTodayInTimezone(referenceDate = new Date(), timeZone = "Asia/Kolkata") {
+  try {
+    return getDateIsoFormatter(timeZone).format(referenceDate); // Returns YYYY-MM-DD
   } catch {
     return getTodayInIndia(referenceDate);
   }
 }
 
 export function getTodayInIndia(referenceDate = new Date()) {
-  const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  return formatter.format(referenceDate); // Returns YYYY-MM-DD
+  return getDateIsoFormatter("Asia/Kolkata").format(referenceDate); // Returns YYYY-MM-DD
 }
 
 function diffDaysISO(fromISO, toISO) {
@@ -1954,12 +1997,7 @@ export function formatIndianDate(isoDate) {
   if (!isoDate) return "Date to be announced";
   try {
     const d = new Date(`${isoDate}T00:00:00+05:30`);
-    return d.toLocaleDateString("en-IN", {
-      timeZone: "Asia/Kolkata",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    return getLongDateFormatter("en-IN", "Asia/Kolkata").format(d);
   } catch {
     return isoDate;
   }
@@ -1969,12 +2007,7 @@ export function formatFestivalDate(isoDate, locale = "en-IN", timeZone = "Asia/K
   if (!isoDate) return "Date to be announced";
   try {
     const d = new Date(`${isoDate}T12:00:00Z`);
-    return d.toLocaleDateString(locale || "en-IN", {
-      timeZone: timeZone || "Asia/Kolkata",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    return getLongDateFormatter(locale, timeZone).format(d);
   } catch {
     return formatIndianDate(isoDate);
   }
@@ -1994,17 +2027,7 @@ export function getStartOfDayUtc(isoDate, timeZone = "UTC") {
   const [y, m, d] = isoDate.split("-").map(Number);
   const utcGuess = Date.UTC(y, m - 1, d, 0, 0, 0);
   try {
-    const formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    });
-    const parts = formatter.formatToParts(new Date(utcGuess));
+    const parts = getStartOfDayFormatter(timeZone).formatToParts(new Date(utcGuess));
     const map = {};
     for (const p of parts) {
       map[p.type] = p.value;

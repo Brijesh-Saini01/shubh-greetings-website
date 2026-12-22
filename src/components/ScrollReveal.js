@@ -1,5 +1,35 @@
 import React, { useEffect, useRef, useState } from "react";
 
+// Shared IntersectionObserver pool so pages with 70+ festival cards
+// use a single observer instance instead of allocating 70+ observers.
+let sharedObserver = null;
+const revealCallbacks = new WeakMap();
+
+function getSharedObserver() {
+  if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
+    return null;
+  }
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i += 1) {
+          const entry = entries[i];
+          if (entry.isIntersecting) {
+            const cb = revealCallbacks.get(entry.target);
+            if (cb) {
+              cb();
+              revealCallbacks.delete(entry.target);
+            }
+            sharedObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+  }
+  return sharedObserver;
+}
+
 export default function ScrollReveal({
   children,
   className = "",
@@ -21,18 +51,18 @@ export default function ScrollReveal({
       return undefined;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(node);
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-    );
+    const observer = getSharedObserver();
+    if (!observer) {
+      setVisible(true);
+      return undefined;
+    }
 
+    revealCallbacks.set(node, () => setVisible(true));
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      revealCallbacks.delete(node);
+      observer.unobserve(node);
+    };
   }, []);
 
   return (

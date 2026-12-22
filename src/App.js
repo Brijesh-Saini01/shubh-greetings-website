@@ -1,15 +1,13 @@
 import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
-import { PreferencesProvider } from "./context/PreferencesContext";
+import { PreferencesProvider, usePreferences } from "./context/PreferencesContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import PageLoader from "./components/PageLoader";
-import WelcomeModal from "./components/WelcomeModal";
-import AnalyticsConsentBanner from "./components/AnalyticsConsentBanner";
 import Layout from "./components/layout";
-import { initAnalytics, trackEvent, trackPageView } from "./utils/analytics";
+import { initAnalytics, isAnalyticsConfigured, trackEvent, trackPageView } from "./utils/analytics";
 
-// Keep HomePage eager for fastest first paint; code-split secondary routes
+// Keep HomePage eager for fastest first paint; code-split secondary routes & overlays
 import HomePage from "./pages/HomePage";
 
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -20,6 +18,24 @@ const Wishing = lazy(() => import("./pages/Wishing"));
 const Celebrations = lazy(() => import("./pages/Celebrations"));
 const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const WelcomeModal = lazy(() => import("./components/WelcomeModal"));
+const AnalyticsConsentBanner = lazy(() => import("./components/AnalyticsConsentBanner"));
+
+function LazyOverlays() {
+  const { showWelcomeModal } = usePreferences();
+  const showConsent = isAnalyticsConfigured();
+
+  if (!showWelcomeModal && !showConsent) {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={null}>
+      {showWelcomeModal && <WelcomeModal />}
+      {showConsent && <AnalyticsConsentBanner />}
+    </Suspense>
+  );
+}
 
 function RouteAnalyticsTracker() {
   const location = useLocation();
@@ -64,8 +80,7 @@ function App() {
         <ErrorBoundary>
           <Router>
             <RouteAnalyticsTracker />
-            <WelcomeModal />
-            <AnalyticsConsentBanner />
+            <LazyOverlays />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Layout />}>

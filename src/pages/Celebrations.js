@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "../styles/celebrations.css";
 import { useSearchParams } from "react-router-dom";
 import {
   FaAlignCenter,
   FaAlignLeft,
   FaAlignRight,
+  FaArrowLeft,
+  FaArrowRight,
   FaBirthdayCake,
   FaBold,
   FaCamera,
@@ -16,6 +19,7 @@ import {
   FaExclamationCircle,
   FaEye,
   FaFont,
+  FaGift,
   FaHeart,
   FaImage,
   FaItalic,
@@ -78,6 +82,12 @@ import {
   hydrateDesignImagesFromIdb,
   offloadDesignImagesToIdb,
 } from "../utils/celebrationStorage";
+import {
+  decodeCelebrationCodeAsync,
+  encodeCelebrationCode,
+  encodeCelebrationCodeAsync,
+  parseCelebrationSearchParams,
+} from "../utils/celebrationLinkCodec";
 import CelebrationCanvasEditor from "../components/CelebrationCanvasEditor";
 import CelebrationFullScreen from "../components/CelebrationFullScreen";
 import PhotoCropModal from "../components/PhotoCropModal";
@@ -145,50 +155,43 @@ export default function Celebrations() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { language: globalLanguage } = usePreferences();
 
-  const sharedOccasion = searchParams.get("occasion");
-  const isSharedFull = searchParams.get("view") === "full" && sharedOccasion;
+  const parsedInitial = useMemo(
+    () => parseCelebrationSearchParams(searchParams),
+    [searchParams]
+  );
+  const sharedOccasion = parsedInitial.occasion || searchParams.get("occasion");
+  const isSharedFull = Boolean(parsedInitial.isSharedGreeting);
 
   // Main view mode: "studio" | "dashboard" | "saved"
   const [viewMode, setViewMode] = useState(
-    sharedOccasion ? "studio" : "dashboard"
+    parsedInitial.isSharedGreeting || parsedInitial.pendingCompressedCode || sharedOccasion
+      ? "studio"
+      : "dashboard"
   );
   const [activeTab, setActiveTab] = useState("details");
 
   const [design, setDesign] = useState(() => {
     if (isSharedFull) {
-      const occ = sharedOccasion === "anniversary" ? "anniversary" : "birthday";
-      const bgId = searchParams.get("bg") || (occ === "anniversary" ? "wedding-flowers" : "birthday-balloons");
-      const msg =
-        searchParams.get("msg") ||
-        generateCelebrationMessage({
-          occasion: occ,
-          relationship: searchParams.get("rel") || "Friend",
-          style: searchParams.get("style") || "heartfelt",
-          language: searchParams.get("lang") || "en",
-          recipientName: searchParams.get("recipient") || "",
-        });
-      const rec = searchParams.get("recipient") || "";
-      const snd = searchParams.get("sender") || "";
-      const rel = searchParams.get("rel") || "Friend";
-      const lang = searchParams.get("lang") || "en";
       return {
-        ...createDesignState(null, lang, occ),
-        senderName: snd,
-        recipientName: rec,
-        relationship: rel,
-        language: lang,
-        style: searchParams.get("style") || "heartfelt",
-        occasionDate: searchParams.get("date") || "",
-        backgroundId: bgId,
-        animation: searchParams.get("anim") || "confetti",
-        message: msg,
+        ...createDesignState(null, parsedInitial.language, parsedInitial.occasion),
+        senderName: parsedInitial.senderName,
+        recipientName: parsedInitial.recipientName,
+        relationship: parsedInitial.relationship,
+        language: parsedInitial.language,
+        style: parsedInitial.style,
+        occasionDate: parsedInitial.occasionDate,
+        customTitle: parsedInitial.customTitle || "",
+        backgroundId: parsedInitial.backgroundId,
+        animation: parsedInitial.animation,
+        message: parsedInitial.message,
         elements: buildInitialElements({
-          occasion: occ,
-          recipientName: rec,
-          senderName: snd,
-          relationship: rel,
-          language: lang,
-          message: msg,
+          occasion: parsedInitial.occasion,
+          recipientName: parsedInitial.recipientName,
+          senderName: parsedInitial.senderName,
+          relationship: parsedInitial.relationship,
+          language: parsedInitial.language,
+          message: parsedInitial.message,
+          customTitle: parsedInitial.customTitle || "",
         }),
       };
     }
@@ -249,6 +252,59 @@ export default function Celebrations() {
 
   // Clean up audio preview on unmount
   useEffect(() => () => celebrationAudio.stop(), []);
+
+  // Resolve compressed `?c=d.<...>` links or handle invalid shared links seamlessly
+  useEffect(() => {
+    let active = true;
+    const parsed = parseCelebrationSearchParams(searchParams);
+    if (parsed.pendingCompressedCode) {
+      decodeCelebrationCodeAsync(parsed.pendingCompressedCode).then((decoded) => {
+        if (!active) return;
+        if (!decoded) {
+          setToast({
+            type: "error",
+            text: "This greeting link looks incomplete or invalid. You can create a new wish below.",
+          });
+          setFullScreenGreeting(null);
+          return;
+        }
+        const hydrated = {
+          ...createDesignState(null, decoded.language, decoded.occasion),
+          senderName: decoded.senderName,
+          recipientName: decoded.recipientName,
+          relationship: decoded.relationship,
+          language: decoded.language,
+          style: decoded.style,
+          occasionDate: decoded.occasionDate,
+          customTitle: decoded.customTitle || "",
+          backgroundId: decoded.backgroundId,
+          animation: decoded.animation,
+          message: decoded.message,
+          elements: buildInitialElements({
+            occasion: decoded.occasion,
+            recipientName: decoded.recipientName,
+            senderName: decoded.senderName,
+            relationship: decoded.relationship,
+            language: decoded.language,
+            message: decoded.message,
+            customTitle: decoded.customTitle || "",
+          }),
+        };
+        setDesign(hydrated);
+        setHasManualMsgEdit(true);
+        setViewMode("studio");
+        setFullScreenGreeting(hydrated);
+      });
+    } else if (parsed.invalidLink) {
+      setToast({
+        type: "error",
+        text: "This greeting link looks incomplete or invalid. You can create a new wish below.",
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [searchParams]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -759,6 +815,15 @@ export default function Celebrations() {
       relationship_category: design.relationship,
       preview_mode: "fullscreen",
     });
+    const compactCode = encodeCelebrationCode(design);
+    if (compactCode) {
+      setSearchParams({ c: compactCode }, { replace: false });
+      encodeCelebrationCodeAsync(design).then((betterCode) => {
+        if (betterCode && betterCode.length < compactCode.length) {
+          setSearchParams({ c: betterCode }, { replace: true });
+        }
+      });
+    }
     setFullScreenGreeting({ ...design });
   };
 
@@ -917,6 +982,28 @@ export default function Celebrations() {
     });
   }, [savedList, savedSearch, savedFilter]);
 
+  const missingRequiredFields = useMemo(() => {
+    const missing = [];
+    if (!design.senderName.trim()) missing.push("Sender Name");
+    if (!design.recipientName.trim()) missing.push("Recipient Name");
+    if (!design.message.trim()) missing.push("Greeting Message");
+    return missing;
+  }, [design.senderName, design.recipientName, design.message]);
+
+  const canCreateWishing = missingRequiredFields.length === 0;
+
+  const currentFlowStep = useMemo(() => {
+    if (viewMode === "dashboard") return 1;
+    if (activeTab === "details") return 2;
+    if (activeTab === "review") return 4;
+    return 3;
+  }, [viewMode, activeTab]);
+
+  const hasPhotoUploaded = useMemo(
+    () => design.elements.some((el) => el.type === "photo" && el.src),
+    [design.elements]
+  );
+
   const occMeta = getOccasionMeta(design.occasion);
 
   if (fullScreenGreeting) {
@@ -925,7 +1012,9 @@ export default function Celebrations() {
         greeting={fullScreenGreeting}
         onBack={() => {
           setFullScreenGreeting(null);
-          if (searchParams.has("view")) setSearchParams({}, { replace: true });
+          if (searchParams.has("view") || searchParams.has("c")) {
+            setSearchParams({}, { replace: true });
+          }
         }}
         onCreateAnother={() => {
           setFullScreenGreeting(null);
@@ -1197,32 +1286,42 @@ export default function Celebrations() {
           {/* ================= VIEW 2: INTERACTIVE DESIGN STUDIO ================= */}
           {viewMode === "studio" && (
             <>
-              {/* Guided Step Progress Bar */}
+              {/* Clear 5-Step Guided Progress Bar */}
               <nav className="sg-studio-stepper" aria-label="Greeting creation progress">
                 {[
-                  { id: "details", num: 1, label: "Occasion & Names" },
-                  { id: "templates", num: 2, label: "Templates" },
-                  { id: "photos", num: 3, label: "Photos & Crop" },
-                  { id: "background", num: 4, label: "Background" },
-                  { id: "text", num: 5, label: "Text Style" },
-                  { id: "stickers", num: 6, label: "Stickers" },
+                  { num: 1, label: "Choose Occasion", onClick: () => setViewMode("dashboard") },
+                  { num: 2, label: "Personalize", onClick: () => setActiveTab("details") },
+                  { num: 3, label: "Customize Design", onClick: () => setActiveTab("photos") },
+                  { num: 4, label: "Create Wishing", onClick: () => setActiveTab("review") },
+                  {
+                    num: 5,
+                    label: "Preview & Share",
+                    onClick: () => handleUpdateFullScreen(),
+                    disabled: !canCreateWishing,
+                  },
                 ].map((step) => {
-                  const isActive = activeTab === step.id;
+                  const isActive = currentFlowStep === step.num;
                   const isDone =
-                    (step.id === "details" && design.senderName && design.recipientName && design.message) ||
-                    (step.id === "photos" && design.elements.some((e) => e.type === "photo" && e.src));
+                    step.num === 1 ||
+                    (step.num === 2 && canCreateWishing) ||
+                    (step.num === 3 && currentFlowStep > 3);
                   return (
                     <button
-                      key={step.id}
+                      key={step.num}
                       type="button"
+                      disabled={step.disabled}
+                      aria-current={isActive ? "step" : undefined}
                       className={`sg-stepper-pill ${isActive ? "is-active" : ""} ${isDone ? "is-done" : ""}`}
-                      onClick={() => setActiveTab(step.id)}
+                      onClick={step.onClick}
                     >
-                      <span className="sg-stepper-num">{isDone ? "✓" : step.num}</span>
+                      <span className="sg-stepper-num">{isDone && !isActive ? "✓" : step.num}</span>
                       <span>{step.label}</span>
                     </button>
                   );
                 })}
+                <span className="sg-stepper-progress-text" aria-live="polite">
+                  Step {currentFlowStep} of 5
+                </span>
               </nav>
 
               {/* Top Studio Action Toolbar */}
@@ -1294,9 +1393,15 @@ export default function Celebrations() {
                     type="button"
                     className="btn btn-primary"
                     onClick={handleUpdateFullScreen}
+                    disabled={!canCreateWishing}
+                    title={
+                      canCreateWishing
+                        ? "Create and preview your personalized greeting"
+                        : `Complete required fields: ${missingRequiredFields.join(", ")}`
+                    }
                   >
-                    <FaEye size={13} aria-hidden="true" />
-                    <span>Update</span>
+                    <FaGift size={13} aria-hidden="true" />
+                    <span>Create Wishing</span>
                   </button>
                 </div>
               </div>
@@ -1371,6 +1476,7 @@ export default function Celebrations() {
                       { id: "background", label: "Bg", icon: FaImage },
                       { id: "stickers", label: "Stickers", icon: FaSmile },
                       { id: "media", label: "Audio", icon: FaMusic },
+                      { id: "review", label: "Finish", icon: FaGift },
                     ].map(({ id, label, icon: Icon }) => (
                       <button
                         key={id}
@@ -2317,6 +2423,137 @@ export default function Celebrations() {
                       )}
                     </div>
                   )}
+
+                  {/* TAB: STEP 4 — REVIEW & CREATE WISHING */}
+                  {activeTab === "review" && (
+                    <div className="sg-review-panel" style={{ marginTop: "0.9rem" }}>
+                      <h3 className="sg-review-title">
+                        <FaGift aria-hidden="true" /> Review &amp; Create Wishing
+                      </h3>
+                      <p className="sg-review-subtitle">
+                        Confirm your greeting details below, then click <strong>Create Wishing</strong> to preview, download, and share.
+                      </p>
+
+                      <dl className="sg-review-list">
+                        <div>
+                          <dt>Occasion</dt>
+                          <dd>{occMeta.emoji} {occMeta.label}</dd>
+                        </div>
+                        <div>
+                          <dt>Recipient</dt>
+                          <dd>{design.recipientName.trim() || <span className="sg-review-missing">Missing (required)</span>}</dd>
+                        </div>
+                        <div>
+                          <dt>Sender</dt>
+                          <dd>{design.senderName.trim() || <span className="sg-review-missing">Missing (required)</span>}</dd>
+                        </div>
+                        <div>
+                          <dt>Relationship</dt>
+                          <dd>{design.relationship}</dd>
+                        </div>
+                        <div>
+                          <dt>Language</dt>
+                          <dd>
+                            {LANGUAGES.find((l) => l.code === design.language)?.nativeName || design.language}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Photo</dt>
+                          <dd>{hasPhotoUploaded ? "Custom photo attached" : "No photo (optional)"}</dd>
+                        </div>
+                        <div>
+                          <dt>Message</dt>
+                          <dd className="sg-review-message">
+                            {design.message.trim() || <span className="sg-review-missing">Missing (required)</span>}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {!canCreateWishing && (
+                        <div className="alert-inline alert-error" role="alert">
+                          <FaExclamationCircle aria-hidden="true" />
+                          <span>
+                            Please complete: <strong>{missingRequiredFields.join(", ")}</strong>
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="sg-review-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-block"
+                          onClick={handleUpdateFullScreen}
+                          disabled={!canCreateWishing}
+                        >
+                          <FaGift aria-hidden="true" />
+                          <span>Create Wishing</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-block"
+                          onClick={handleSave}
+                          disabled={!canCreateWishing}
+                        >
+                          <FaSave aria-hidden="true" />
+                          <span>{design.id ? "Update Saved" : "Save Greeting"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Bottom Step Navigation (Back / Continue) */}
+                  <div className="sg-step-footer-nav">
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        if (activeTab === "details") {
+                          setViewMode("dashboard");
+                        } else if (activeTab === "review") {
+                          setActiveTab("photos");
+                        } else {
+                          setActiveTab("details");
+                        }
+                      }}
+                    >
+                      <FaArrowLeft size={12} aria-hidden="true" />
+                      <span>
+                        {activeTab === "details"
+                          ? "Back to Occasions"
+                          : activeTab === "review"
+                          ? "Back to Design"
+                          : "Back to Details"}
+                      </span>
+                    </button>
+
+                    {activeTab === "details" && (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={!canCreateWishing}
+                        onClick={() => setActiveTab("templates")}
+                        title={
+                          canCreateWishing
+                            ? "Continue to Customize Design"
+                            : `Complete required fields: ${missingRequiredFields.join(", ")}`
+                        }
+                      >
+                        <span>Continue to Design</span>
+                        <FaArrowRight size={12} aria-hidden="true" />
+                      </button>
+                    )}
+
+                    {activeTab !== "details" && activeTab !== "review" && (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => setActiveTab("review")}
+                      >
+                        <span>Review &amp; Finish</span>
+                        <FaArrowRight size={12} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </>

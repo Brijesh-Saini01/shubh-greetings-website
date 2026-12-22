@@ -1,0 +1,57 @@
+# Cloudflare Workers Static Assets — Security Headers & Cache Policy
+# Applied automatically at the edge when deployed via wrangler.jsonc (assets.directory: ./build).
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob:; connect-src 'self' https://api.emailjs.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# Always revalidate SPA entry HTML so deployments take effect immediately
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/wishing
+  Cache-Control: public, max-age=0, must-revalidate
+
+/celebrations
+  Cache-Control: public, max-age=0, must-revalidate
+
+/custom-wishes
+  Cache-Control: public, max-age=0, must-revalidate
+
+/events
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about
+  Cache-Control: public, max-age=0, must-revalidate
+
+/contact
+  Cache-Control: public, max-age=0, must-revalidate
+
+/settings
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Fingerprinted JS/CSS bundles are safe to cache forever
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static theme-init script should revalidate promptly
+/theme-init.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# Festival SVG assets & branding
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/audio.mpeg
+  Cache-Control: public, max-age=604800

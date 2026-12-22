@@ -1,26 +1,45 @@
 // Singleton HTML5 Audio controller using public/audio.mpeg (copied to build/audio.mpeg).
-// Plays ONLY while the website tab is active/visible via the Page Visibility API:
-// - Switches away / minimizes -> pauses at exact position (does NOT reset currentTime)
-// - Returns to active tab     -> resumes from paused position if greeting is still open
-// - Closes tab / Create Another / exits -> stops completely and resets to 0
-// No Replay, Sound On/Off, or audio-control UI anywhere.
+// Smart playback strictly tracks:
+// - userEnabled / shouldPlay  (user explicitly started music)
+// - isPlaying()               (currently playing vs paused)
+// - pageActive                (tab visible & window focused)
+// - pausedByVisibility        (paused due to inactivity/hidden tab/blur/suspend)
+// Pauses preserving exact currentTime on tab switch, visibility loss, blur, or pagehide.
+// Resumes from exact paused position when active again ONLY if user had enabled playback.
+// Stops completely and resets to 0 on exit, Create Another, or unmount.
 
 const AUDIO_SRC = `${process.env.PUBLIC_URL || ""}/audio.mpeg`;
 
 class GreetingAudioController {
   constructor() {
     this.audio = null;
-    this.shouldPlay = false;
+    this.shouldPlay = false; // Kept synced with userEnabled for compatibility
+    this.userEnabled = false;
     this.pausedByVisibility = false;
+    this.pageActive =
+      typeof document !== "undefined" ? !document.hidden : true;
     this.unlocked = false;
     this.unlocking = false;
     this.listenersAttached = false;
     this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+    this.handleWindowBlur = this.handleWindowBlur.bind(this);
+    this.handleWindowFocus = this.handleWindowFocus.bind(this);
+    this.handlePageHide = this.handlePageHide.bind(this);
     this.handlePageExit = this.handlePageExit.bind(this);
   }
 
   getAudioSrc() {
     return AUDIO_SRC;
+  }
+
+  getState() {
+    return {
+      userEnabled: this.userEnabled || this.shouldPlay,
+      isPlaying: this.isPlaying(),
+      pageActive: this.pageActive,
+      pausedByInactivity: this.pausedByVisibility,
+      currentTime: this.audio ? this.audio.currentTime || 0 : 0,
+    };
   }
 
   isSupported() {
@@ -31,43 +50,87 @@ class GreetingAudioController {
     if (typeof document === "undefined" || typeof window === "undefined") return;
     if (this.listenersAttached) return;
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
-    window.addEventListener("pagehide", this.handlePageExit);
+    window.addEventListener("blur", this.handleWindowBlur);
+    window.addEventListener("focus", this.handleWindowFocus);
+    window.addEventListener("pagehide", this.handlePageHide);
     window.addEventListener("beforeunload", this.handlePageExit);
     this.listenersAttached = true;
   }
 
-  handleVisibilityChange() {
-    if (!this.audio) return;
+  detachLifecycleListeners() {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    if (!this.listenersAttached) return;
+    document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+    window.removeEventListener("blur", this.handleWindowBlur);
+    window.removeEventListener("focus", this.handleWindowFocus);
+    window.removeEventListener("pagehide", this.handlePageHide);
+    window.removeEventListener("beforeunload", this.handlePageExit);
+    this.listenersAttached = false;
+  }
 
-    if (document.hidden) {
-      // Tab became hidden or browser minimized: pause without resetting currentTime
-      if (this.shouldPlay && !this.audio.paused) {
-        this.pausedByVisibility = true;
-        try {
-          this.audio.pause();
-        } catch {
-          // Ignore pause errors
-        }
+  pauseForInactivity() {
+    this.pageActive = false;
+    if (!this.audio) return;
+    const enabled = this.shouldPlay || this.userEnabled;
+    if (enabled && !this.audio.paused) {
+      this.pausedByVisibility = true;
+      try {
+        this.audio.pause();
+      } catch {
+        // Ignore pause errors
       }
+    }
+  }
+
+  resumeIfActive() {
+    const isHidden = typeof document !== "undefined" && document.hidden;
+    if (isHidden) {
+      this.pageActive = false;
       return;
     }
+    this.pageActive = true;
+    const enabled = this.shouldPlay || this.userEnabled;
+    if (!this.audio || !enabled || !this.pausedByVisibility) return;
 
-    // Tab became visible again: resume from exact paused position if greeting is still open
-    if (this.shouldPlay && this.pausedByVisibility) {
-      this.pausedByVisibility = false;
-      const playPromise = this.audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch((err) => {
-          // Gracefully handle browser policies blocking automatic resumption
-          if (process.env.NODE_ENV === "development") {
-            // eslint-disable-next-line no-console
-            console.warn(
-              "[Shubh Greetings Audio] Resume after tab return was blocked:",
-              err?.name || err
-            );
-          }
-        });
-      }
+    this.pausedByVisibility = false;
+    const playPromise = this.audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch((err) => {
+        // Gracefully handle browser policies blocking automatic resumption
+        if (process.env.NODE_ENV === "development") {
+          // eslint-disable-next-line no-console
+          console.warn(
+            "[Shubh Greetings Audio] Resume after return was blocked:",
+            err?.name || err
+          );
+        }
+      });
+    }
+  }
+
+  handleVisibilityChange() {
+    if (document.hidden) {
+      this.pauseForInactivity();
+      return;
+    }
+    this.resumeIfActive();
+  }
+
+  handleWindowBlur() {
+    this.pauseForInactivity();
+  }
+
+  handleWindowFocus() {
+    this.resumeIfActive();
+  }
+
+  handlePageHide(event) {
+    // If browser is suspending the page into bfcache/background, pause preserving position;
+    // otherwise stop cleanly on full unload/navigation away.
+    if (event && event.persisted) {
+      this.pauseForInactivity();
+    } else {
+      this.stop();
     }
   }
 
@@ -82,7 +145,9 @@ class GreetingAudioController {
     if (!this.audio) {
       const audio = new window.Audio(AUDIO_SRC);
       audio.loop = true;
-      audio.preload = "auto";
+      // Avoid eagerly downloading the 459 KB audio file before user interaction.
+      // unlock() primes playback immediately inside the user's surprise CTA click.
+      audio.preload = "none";
       audio.volume = 0.7;
       audio.setAttribute("playsinline", "");
 
@@ -101,7 +166,7 @@ class GreetingAudioController {
   // Silently primes the singleton HTMLAudioElement inside the user's original CTA click
   // so audible playback can begin later (at CURTAINS_OPENING) without autoplay blocks.
   unlock() {
-    if (this.shouldPlay || this.unlocking) {
+    if (this.shouldPlay || this.userEnabled || this.unlocking) {
       return Promise.resolve({ status: "skipped" });
     }
     const audio = this.ensureInstance();
@@ -133,7 +198,7 @@ class GreetingAudioController {
       this.unlocking = false;
       this.unlocked = true;
       // Only pause if CURTAINS_OPENING hasn't already called start()
-      if (!this.shouldPlay) {
+      if (!this.shouldPlay && !this.userEnabled) {
         try {
           audio.pause();
           audio.currentTime = 0;
@@ -154,7 +219,7 @@ class GreetingAudioController {
     if (playPromise && typeof playPromise.then === "function") {
       return playPromise.then(finalize).catch((err) => {
         this.unlocking = false;
-        if (!this.shouldPlay) {
+        if (!this.shouldPlay && !this.userEnabled) {
           try {
             audio.muted = false;
           } catch {
@@ -171,6 +236,7 @@ class GreetingAudioController {
   // Starts audible playback of the singleton audio.mpeg instance.
   start({ fromStart = false } = {}) {
     this.shouldPlay = true;
+    this.userEnabled = true;
     this.pausedByVisibility = false;
     const audio = this.ensureInstance();
     if (!audio) return Promise.resolve({ status: "unsupported" });
@@ -183,9 +249,12 @@ class GreetingAudioController {
 
     // Only play while tab is active/visible
     if (typeof document !== "undefined" && document.hidden) {
+      this.pageActive = false;
       this.pausedByVisibility = true;
       return Promise.resolve({ status: "paused-hidden" });
     }
+
+    this.pageActive = true;
 
     if (fromStart) {
       try {
@@ -228,8 +297,21 @@ class GreetingAudioController {
     return Promise.resolve({ status: "playing" });
   }
 
+  pause() {
+    this.shouldPlay = false;
+    this.userEnabled = false;
+    this.pausedByVisibility = false;
+    if (!this.audio) return;
+    try {
+      this.audio.pause();
+    } catch {
+      // Ignore pause errors
+    }
+  }
+
   stop() {
     this.shouldPlay = false;
+    this.userEnabled = false;
     this.pausedByVisibility = false;
     this.unlocking = false;
     if (!this.audio) return;
